@@ -1,4 +1,14 @@
 {
+  "toolbar": {
+    "quick_actions": false
+  },
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false
+  },
+  "session": {
+    "trust_all_worktrees": true
+  },
   "scrollbar": {
     "show": "never"
   },
@@ -7,7 +17,7 @@
     "lsp": true,
   },
   "linked_edits": true,
-  "enable_language_server": true,
+  "enable_language_server": false,
   "tasks": {
     "enabled": true,
   },
@@ -97,6 +107,6 @@
   "theme": {
     "mode": "dark",
     "light": "One Light",
-    "dark": "One Dark",
+    "dark": "GitHub Dark Default",
   },
 }
