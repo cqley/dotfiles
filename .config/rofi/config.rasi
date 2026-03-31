@@ -11,24 +11,23 @@ configuration {
 }
 
 * {
-    background-color:    #1F1F1F;
-    border-color:        #FFFFFF;
-    text-color:          #FFFFFF;
-    normal-background:   #1F1F1F;
-    normal-foreground:   #FFFFFF;
+    background-color:           #111111;
+    border-color:               #FFFFFF;
+    text-color:                 #FFFFFF;
+    normal-background:          #111111;
+    normal-foreground:          #FFFFFF;
     selected-normal-background: #CCCCCC;
     selected-normal-foreground: #000000;
-    prompt-foreground:   #FFFFFF;
-    placeholder-foreground: #808080;
+    prompt-foreground:          #FFFFFF;
+    placeholder-foreground:     #808080;
 }
 
 window {
     width:               20%;
-    background-color:    #1F1F1F;
+    background-color:    #111111;
     border:              1px;
     border-color:        #FFFFFF;
-    /* @dynamic_rofi_window */
-    border-radius: 15px;
+    border-radius:       0px;
     padding:             4px 5px;
     location:            center;
     anchor:              center;
@@ -80,8 +79,7 @@ listview {
 element {
     background-color:    transparent;
     text-color:          #FFFFFF;
-    /* @dynamic_rofi_element */
-    border-radius: 8px;
+    border-radius:       0px;
     padding:             2px 4px;
     cursor:              default;
 }
