@@ -2,7 +2,7 @@
 
 SCRIPT_DIR="$HOME/.config/scripts"
 
-options="btop\nconfig\nsettings\nwallpaper\nfastfetch"
+options="btop\nconfig\nsettings\nwallpaper\nssh"
 
 choice=$(echo -e "$options" | rofi -dmenu -i -p ">")
 
@@ -11,5 +11,5 @@ case "$choice" in
     *config*) "$SCRIPT_DIR/config.sh" ;;
     *settings*) "$SCRIPT_DIR/settings.sh" ;;
     *wallpaper*) "$SCRIPT_DIR/wallpaper.sh" ;;
-    *fastfetch*) kitty sh -c "fastfetch; read -p ''" ;;
+    *ssh*) "$SCRIPT_DIR/ssh.sh" ;;
 esac
