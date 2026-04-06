@@ -27,4 +27,10 @@
     <td width="50%"><img src="wallhaven-8gedj1.png" width="100%"/></td>
     <td width="50%"><img src="wallhaven-1qdz21.png" width="100%"/></td>
   </tr>
+  <tr>
+    <td width="50%"><img src="grey_lain_wallpaper.jpg" width="100%"/></td>
+    <td width="50%"><img src="wallhaven-0pvpoj.png" width="100%"/></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="wallhaven-rqyk2m.jpg" width="100%"/></td>
 </table>
