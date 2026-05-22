@@ -88,7 +88,6 @@ environment.systemPackages = with pkgs; [
     kitty
     krita
     libnotify
-    librewolf
     mpv
     nautilus
     neovim
@@ -100,7 +99,7 @@ environment.systemPackages = with pkgs; [
     slurp
     vesktop
     waybar
-    wl-clip-persist
+    wl-clipboard
     zed-editor
   ];
 

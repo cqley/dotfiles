@@ -2,11 +2,10 @@
 
 {
   imports = [
-    ./wm.nix
+    ./hypr.nix
     ./vim.nix
   ];
 
-{
   home.username = "silly";
   home.homeDirectory = "/home/silly";
   home.stateVersion = "25.11";
@@ -19,9 +18,8 @@
   programs.fish = {
     enable = true;
     shellAbbrs = {
-      s = "sudo";
+      rebuild = "";
       update = "";
-      zed = "zeditor";
     };
     functions = {
       fish_greeting = { body = ""; };
@@ -187,26 +185,45 @@
   };
 
 home.packages = with pkgs; [
-    (writeShellScriptBin "power" ''
-      options="lock\nlogout\nshutdown\nreboot"
-      choice=$(echo -e "$options" | ${pkgs.rofi}/bin/rofi -dmenu -i -p ">")
+  (writeShellScriptBin "master" ''
+    options="config\nsettings\nwallpaper\nssh\npower"
+    choice=$(echo -e "$options" | ${pkgs.rofi}/bin/rofi -dmenu -i -p ">")
 
-      case "$choice" in
-          lock)
-              ${pkgs.hyprlock}/bin/hyprlock
-              ;;
-          logout)
-              command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || ${pkgs.hyprland}/bin/hyprctl dispatch exit
-              ;;
-          shutdown)
-              shutdown now
-              ;;
-          reboot)
-              reboot
-              ;;
-      esac
-    '')
-  ];
+    case "$choice" in
+        *config*)    exec "config" ;;
+        *settings*)  exec "settings" ;;
+        *wallpaper*) exec "wallpaper" ;;
+        *ssh*)       exec "ssh" ;;
+        *power*)     exec "power" ;;
+    esac
+  '')
+
+  (writeShellScriptBin "power" ''
+    options="lock\nlogout\nshutdown\nreboot"
+    choice=$(echo -e "$options" | ${pkgs.rofi}/bin/rofi -dmenu -i -p ">")
+
+    case "$choice" in
+        *lock*)     ${pkgs.hyprlock}/bin/hyprlock ;;
+        *logout*)   hyprctl dispatch exit ;;
+        *shutdown*) systemctl poweroff ;;
+        *reboot*)   systemctl reboot ;;
+    esac
+  '')
+];
+
+home.pointerCursor = {
+  gtk.enable = true;
+  x11.enable = true;
+  package = pkgs.kdePackages.breeze;
+  name = "breeze_cursors";
+  size = 16;
+};
+
+home.sessionVariables = {
+  XCURSOR_THEME = "breeze_cursors";
+  XCURSOR_SIZE = "16";
+  QT_CURSOR_SIZE = "16";
+};
 
   programs.home-manager.enable = true;
 }
