@@ -18,8 +18,8 @@
   programs.fish = {
     enable = true;
     shellAbbrs = {
-      rebuild = "";
-      update = "";
+      rebuild = "sudo nixos-rebuild switch --flake /etc/nixos/#cat";
+      update = "nix flake update --flake /etc/nixos/ && sudo nixos-rebuild switch --flake /etc/nixos/#cat";
     };
     functions = {
       fish_greeting = { body = ""; };
@@ -186,27 +186,62 @@
 
 home.packages = with pkgs; [
   (writeShellScriptBin "master" ''
-    options="config\nsettings\nwallpaper\nssh\npower"
+    options="config\nsettings\nwallpaper\npower"
     choice=$(echo -e "$options" | ${pkgs.rofi}/bin/rofi -dmenu -i -p ">")
 
     case "$choice" in
         *config*)    exec "config" ;;
         *settings*)  exec "settings" ;;
         *wallpaper*) exec "wallpaper" ;;
-        *ssh*)       exec "ssh" ;;
         *power*)     exec "power" ;;
     esac
   '')
 
+  (writeShellScriptBin "config" ''
+    options="nix\ncat\nhypr\nvim\nrofi\nzed\ncsgo\ncs2"
+    choice=$(echo -e "$options" | ${pkgs.rofi}/bin/rofi -dmenu -i -p ">")
+
+    case "$choice" in
+        *nix*)      ${pkgs.kitty}/bin/kitty -e sudo nvim "/etc/nixos/configuration.nix" ;;
+        *cat*)      ${pkgs.kitty}/bin/kitty -e sudo nvim "/etc/nixos/cat.nix" ;;
+        *hypr*)     ${pkgs.kitty}/bin/kitty -e sudo nvim "/etc/nixos/hypr.nix" ;;
+        *vim*)      ${pkgs.kitty}/bin/kitty -e sudo nvim "/etc/nixos/vim.nix" ;;
+        *rofi*)     ${pkgs.zed-editor}/bin/zeditor "$HOME/.config/rofi/" ;;
+        *zed*)      ${pkgs.zed-editor}/bin/zeditor "$HOME/.config/zed/settings.json" ;;
+        *csgo*)     ${pkgs.zed-editor}/bin/zeditor "$HOME/.local/share/Steam/steamapps/common/csgo legacy/csgo/cfg/autoexec.cfg" ;;
+        *cs2*)      ${pkgs.zed-editor}/bin/zeditor "$HOME/.local/share/Steam/steamapps/common/Counter-Strike Global Offensive/game/csgo/cfg/autoexec.cfg" ;;
+    esac
+  '')
+
+  (writeShellScriptBin "settings" ''
+    options="fade\nvertical\nhorizontal"
+    choice=$(echo -e "$options" | ${pkgs.rofi}/bin/rofi -dmenu -i -p ">")
+
+    case "$choice" in
+        fade)
+            hyprctl eval 'hl.animation({ leaf = "workspaces", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })' > /dev/null
+            hyprctl eval 'hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })' > /dev/null
+            ${pkgs.libnotify}/bin/notify-send "animations" "fade" ;;
+        vertical)
+            hyprctl eval 'hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "hard", style = "slidevert" })' > /dev/null
+            hyprctl eval 'hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 5, bezier = "hard", style = "slidevert" })' > /dev/null
+            ${pkgs.libnotify}/bin/notify-send "animations" "vertical" ;;
+        horizontal)
+            hyprctl eval 'hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "hard", style = "slide" })' > /dev/null
+            hyprctl eval 'hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 5, bezier = "hard", style = "slide" })' > /dev/null
+            ${pkgs.libnotify}/bin/notify-send "animations" "horizontal" ;;
+    esac
+  '')
+
   (writeShellScriptBin "power" ''
-    options="lock\nlogout\nshutdown\nreboot"
+    options="lock\nlogout\nreboot\nshutdown"
     choice=$(echo -e "$options" | ${pkgs.rofi}/bin/rofi -dmenu -i -p ">")
 
     case "$choice" in
         *lock*)     ${pkgs.hyprlock}/bin/hyprlock ;;
-        *logout*)   hyprctl dispatch exit ;;
-        *shutdown*) systemctl poweroff ;;
+        *logout*)   command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()' ;;
         *reboot*)   systemctl reboot ;;
+        *shutdown*) systemctl poweroff ;;
     esac
   '')
 ];
