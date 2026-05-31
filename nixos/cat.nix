@@ -8,7 +8,7 @@
 
   home.username = "silly";
   home.homeDirectory = "/home/silly";
-  home.stateVersion = "25.11";
+  home.stateVersion = "26.05";
 
   xdg.configFile."fish/config.fish".force = true;
   xdg.configFile."kitty/kitty.conf".force = true;
@@ -35,6 +35,11 @@
           cat ~/.cache/wal/sequences
       end
     '';
+    loginShellInit = ''
+      if test -z "$DISPLAY" -a (tty) = "/dev/tty1"
+        exec start-hyprland
+      end
+    '';
   };
 
   programs.kitty = {
@@ -45,6 +50,9 @@
       shell fish
       shell_integration enabled
 
+      font_family Terminus (TTF)
+      font_size 12
+      
       cursor_trail 3
       cursor_trail_decay 0.1 0.4
       cursor_shape beam
@@ -54,7 +62,7 @@
       confirm_os_window_close 0
       allow_remote_control yes
 
-      background_opacity 0.7
+      background_opacity 1
       background_blur 1
       dynamic_background_opacity 1
       scrollbar_handle_opacity 0
@@ -186,19 +194,19 @@
 
 home.packages = with pkgs; [
   (writeShellScriptBin "master" ''
-    options="config\nsettings\nwallpaper\npower"
+    options="cg\nss\nwp\npw"
     choice=$(echo -e "$options" | ${pkgs.rofi}/bin/rofi -dmenu -i -p ">")
 
     case "$choice" in
-        *config*)    exec "config" ;;
-        *settings*)  exec "settings" ;;
-        *wallpaper*) exec "wallpaper" ;;
-        *power*)     exec "power" ;;
+        *cg*) exec "config" ;;
+        *ss*) exec "settings" ;;
+        *wp*) exec "wallpaper" ;;
+        *pw*) exec "power" ;;
     esac
   '')
 
   (writeShellScriptBin "config" ''
-    options="nix\ncat\nhypr\nvim\nrofi\nzed\ncsgo\ncs2"
+    options="nix\ncat\nhypr\nvim\nrofi\nzed"
     choice=$(echo -e "$options" | ${pkgs.rofi}/bin/rofi -dmenu -i -p ">")
 
     case "$choice" in
@@ -208,8 +216,6 @@ home.packages = with pkgs; [
         *vim*)      ${pkgs.kitty}/bin/kitty -e sudo nvim "/etc/nixos/vim.nix" ;;
         *rofi*)     ${pkgs.zed-editor}/bin/zeditor "$HOME/.config/rofi/" ;;
         *zed*)      ${pkgs.zed-editor}/bin/zeditor "$HOME/.config/zed/settings.json" ;;
-        *csgo*)     ${pkgs.zed-editor}/bin/zeditor "$HOME/.local/share/Steam/steamapps/common/csgo legacy/csgo/cfg/autoexec.cfg" ;;
-        *cs2*)      ${pkgs.zed-editor}/bin/zeditor "$HOME/.local/share/Steam/steamapps/common/Counter-Strike Global Offensive/game/csgo/cfg/autoexec.cfg" ;;
     esac
   '')
 

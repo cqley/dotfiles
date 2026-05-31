@@ -8,6 +8,12 @@
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   nix.settings.auto-optimise-store = true;
 
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 7d";
+  };
+  
   boot.loader.grub = {
     enable = true;
     device = "/dev/nvme0n1";
@@ -15,6 +21,14 @@
   };
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
+  zramSwap = {
+    enable = true;
+    memoryPercent = 25;
+  };
+
+  services.getty.autologinUser = "silly";
+  services.fstrim.enable = true;
+  
   networking.hostName = "cat";
   networking.networkmanager.enable = true;
 
@@ -79,13 +93,12 @@ environment.systemPackages = with pkgs; [
     git
     kitty
     wl-clipboard
-    emacs
+    neovim
     awww
     dunst
     libnotify
     pywal
     quickshell
-    rofi
     grim
     slurp
     nautilus
@@ -93,6 +106,7 @@ environment.systemPackages = with pkgs; [
     mpv
     obs-studio
     vesktop
+    prismlauncher
   ];
 
   fonts.packages = with pkgs; [
@@ -103,10 +117,11 @@ environment.systemPackages = with pkgs; [
     nerd-fonts.jetbrains-mono
     noto-fonts-color-emoji
     twemoji-color-font
+    terminus_font_ttf
   ];
 
 documentation.enable = false;
 documentation.man.enable = false;
 
-  system.stateVersion = "25.11";
+  system.stateVersion = "26.05";
 }
