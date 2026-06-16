@@ -96,12 +96,14 @@ environment.systemPackages = with pkgs; [
     neovim
     awww
     libnotify
-    pywal
+    imagemagick
     quickshell
     grim
     slurp
     kdePackages.dolphin
     kdePackages.ark
+    kdePackages.breeze
+    kdePackages.qtsvg
     imv
     mpv
     obs-studio
