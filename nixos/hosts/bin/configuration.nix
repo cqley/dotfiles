@@ -14,12 +14,8 @@
     options = "--delete-older-than 7d";
   };
   
-  boot.loader.grub = {
-    enable = true;
-    device = "/dev/nvme0n1";
-    useOSProber = true;
-  };
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
 
   zramSwap = {
     enable = true;
@@ -54,14 +50,21 @@
     shell = pkgs.fish;
   };
 
-environment.systemPackages = with pkgs; [
+  environment.systemPackages = with pkgs; [
     git
     neovim
     btop
   ];
 
-documentation.enable = false;
-documentation.man.enable = false;
+  services.openssh = {
+    enable = true;
+    settings = {
+	    PasswordAuthentication = true;
+    };
+  };
+
+  documentation.enable = false;
+  documentation.man.enable = false;
 
   system.stateVersion = "26.05";
 }

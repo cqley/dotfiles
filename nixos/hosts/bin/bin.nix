@@ -5,7 +5,6 @@
     ../../mdls/vim.nix
   ];
 
-{
   home.username = "cat";
   home.homeDirectory = "/home/cat";
   home.stateVersion = "26.05";
@@ -16,8 +15,8 @@
   programs.fish = {
     enable = true;
     shellAbbrs = {
-      rebuild = "sudo nixos-rebuild switch --flake /etc/nixos/#$hostname";
-      update = "nix flake update --flake /etc/nixos/ && sudo nixos-rebuild switch --flake /etc/nixos/#$hostname";
+      rebuild = "sudo nixos-rebuild switch --flake /etc/nixos/#bin";
+      update = "nix flake update --flake /etc/nixos/ && sudo nixos-rebuild switch --flake /etc/nixos/#bin";
     };
     functions = {
       fish_greeting = { body = ""; };
