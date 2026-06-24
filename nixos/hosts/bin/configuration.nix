@@ -13,9 +13,6 @@
     dates = "weekly";
     options = "--delete-older-than 7d";
   };
-  
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
 
   zramSwap = {
     enable = true;
@@ -24,6 +21,7 @@
   
   networking.hostName = "bin";
   networking.networkmanager.enable = true;
+  networking.firewall.allowedTCPPorts = [ 8080 5657 25565 ];
 
   time.timeZone = "Europe/Berlin";
   i18n.defaultLocale = "en_US.UTF-8";
@@ -60,6 +58,18 @@
     enable = true;
     settings = {
 	    PasswordAuthentication = true;
+    };
+  };
+
+  services.pufferpanel = {
+    enable = true;
+    extraPackages = [
+      pkgs.jdk25
+      (pkgs.writeShellScriptBin "java25" "exec ${pkgs.jdk25}/bin/java \"$@\"")
+    ];
+    environment = {
+      PUFFER_WEB_HOST = ":8080";
+      PUFFER_DAEMON_SFTP_HOST = ":5657";
     };
   };
 
