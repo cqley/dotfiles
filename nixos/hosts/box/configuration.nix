@@ -75,6 +75,7 @@
   programs.fish.enable = true;
   programs.dconf.enable = true;
   programs.steam.enable = true;
+  services.udisks2.enable = true;
 
   xdg.portal = {
     enable = true;
@@ -98,8 +99,8 @@ environment.systemPackages = with pkgs; [
     libnotify
     imagemagick
     quickshell
-    grim
-    slurp
+    hyprshot
+    hyprpolkitagent
     kdePackages.dolphin
     kdePackages.ark
     kdePackages.breeze
