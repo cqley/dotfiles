@@ -14,6 +14,11 @@
     options = "--delete-older-than 7d";
   };
 
+  boot.loader.grub = {
+    enable = true;
+    device = "/dev/sda";
+  };
+  
   zramSwap = {
     enable = true;
     memoryPercent = 25;
@@ -21,7 +26,37 @@
   
   networking.hostName = "bin";
   networking.networkmanager.enable = true;
-  networking.firewall.allowedTCPPorts = [ 8080 5657 25565 ];
+
+  networking.firewall = {
+    enable = true;
+    allowedTCPPorts = [ 25565 ];
+    allowedUDPPorts = [ 51820 ];
+    trustedInterfaces = [ "wg0" ];
+  };
+
+  networking.useDHCP = false;
+  networking.interfaces.ens18.ipv4.addresses = [{
+    address = "5.231.118.254";
+    prefixLength = 24;
+  }];
+  networking.defaultGateway = {
+    address = "5.231.118.1";
+    interface = "ens18";
+  };
+  networking.nameservers = [ "1.1.1.1" "8.8.8.8" ];
+
+  networking.wireguard.interfaces.wg0 = {
+    ips = [ "10.0.0.1/24" ];
+    listenPort = 51820;
+    privateKeyFile = "/var/lib/wireguard/privatekey";
+
+    peers = [
+      {
+        publicKey = "BdQ1JoAFU5XGFfZDNPEUk78zI8yLLReSWdVbeETwNX4=";
+        allowedIPs = [ "10.0.0.2/32" ];
+      }
+    ];
+  };
 
   time.timeZone = "Europe/Berlin";
   i18n.defaultLocale = "en_US.UTF-8";
@@ -38,7 +73,6 @@
   };
 
   nixpkgs.config.allowUnfree = true;
-
   programs.fish.enable = true;
 
   users.users.cat = {
@@ -46,18 +80,24 @@
     description = "cat";
     extraGroups = [ "networkmanager" "wheel" ];
     shell = pkgs.fish;
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILJq3Lw3QReo6e9S1jbt1AywvaLKfgTY/GagPsfReP+t cat@box"
+    ];
   };
 
   environment.systemPackages = with pkgs; [
     git
     neovim
     btop
+    wireguard-tools
   ];
 
   services.openssh = {
     enable = true;
     settings = {
-	    PasswordAuthentication = true;
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
     };
   };
 
@@ -68,8 +108,8 @@
       (pkgs.writeShellScriptBin "java25" "exec ${pkgs.jdk25}/bin/java \"$@\"")
     ];
     environment = {
-      PUFFER_WEB_HOST = ":8080";
-      PUFFER_DAEMON_SFTP_HOST = ":5657";
+      PUFFER_WEB_HOST = "10.0.0.1:8080";
+      PUFFER_DAEMON_SFTP_HOST = "10.0.0.1:5657";
     };
   };
 
