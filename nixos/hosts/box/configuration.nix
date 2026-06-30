@@ -123,6 +123,7 @@ environment.systemPackages = with pkgs; [
     kdePackages.qtsvg
     imv
     mpv
+    ncpamixer
     obs-studio
     prismlauncher
     obsidian
