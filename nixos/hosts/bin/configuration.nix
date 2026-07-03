@@ -113,6 +113,15 @@
     };
   };
 
+  systemd.services.pocketbase = {
+    wantedBy = [ "multi-user.target" ];
+    after = [ "network.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.pocketbase}/bin/pocketbase serve --http=10.0.0.1:8090 --dir=/var/lib/pocketbase --publicDir=/var/lib/pocketbase/pb_public";
+      Restart = "no";
+    };
+  };
+
   documentation.enable = false;
   documentation.man.enable = false;
 

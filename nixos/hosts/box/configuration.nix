@@ -109,10 +109,7 @@ environment.systemPackages = with pkgs; [
     git
     kitty
     wl-clipboard
-    neovim
-    awww
     libnotify
-    imagemagick
     quickshell
     hyprshot
     hyprpolkitagent
@@ -123,7 +120,7 @@ environment.systemPackages = with pkgs; [
     kdePackages.qtsvg
     imv
     mpv
-    ncpamixer
+    lxqt.pavucontrol-qt
     obs-studio
     prismlauncher
     obsidian
