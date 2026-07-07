@@ -111,18 +111,16 @@ environment.systemPackages = with pkgs; [
     wl-clipboard
     libnotify
     quickshell
+    awww
     hyprshot
     hyprpolkitagent
     wireguard-tools
-    kdePackages.dolphin
-    kdePackages.ark
+    yazi
     kdePackages.breeze
     kdePackages.qtsvg
     imv
     mpv
-    lxqt.pavucontrol-qt
-    obs-studio
-    prismlauncher
+    wiremix
     obsidian
   ];
 
