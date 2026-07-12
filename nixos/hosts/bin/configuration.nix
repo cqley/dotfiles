@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, pkgs, pkgs-unstable, ... }:
 
 {
   imports = [ 
@@ -87,8 +87,6 @@
 
   environment.systemPackages = with pkgs; [
     git
-    neovim
-    btop
     wireguard-tools
   ];
 

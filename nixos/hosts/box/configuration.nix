@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, pkgs, pkgs-unstable, ... }:
 
 {
   imports = [ 
@@ -89,8 +89,11 @@
   programs.hyprland.enable = true;
   programs.fish.enable = true;
   programs.dconf.enable = true;
-  programs.steam.enable = true;
   services.udisks2.enable = true;
+  programs.steam.enable = true;
+  programs.steam.extraCompatPackages = with pkgs; [
+    proton-ge-bin
+  ];
 
   xdg.portal = {
     enable = true;
@@ -104,8 +107,15 @@
     shell = pkgs.fish;
   };
 
+  services.keyd = {
+    enable = true;
+    keyboards.default = {
+      ids = [ "*" ];
+      settings.main.capslock = "home";
+    };
+  };
+
 environment.systemPackages = with pkgs; [
-    btop
     git
     kitty
     wl-clipboard
@@ -115,13 +125,11 @@ environment.systemPackages = with pkgs; [
     hyprshot
     hyprpolkitagent
     wireguard-tools
-    yazi
     kdePackages.breeze
     kdePackages.qtsvg
     imv
     mpv
     wiremix
-    obsidian
   ];
 
   fonts.packages = with pkgs; [
