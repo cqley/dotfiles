@@ -2,7 +2,7 @@
 
 {
   imports = [
-    ../../mdls/hypr.nix
+    ../../mdls/wm.nix
     ../../mdls/qksh.nix
     ../../mdls/vi.nix
     ../../mdls/yazi.nix
@@ -31,7 +31,7 @@
       fish_prompt = {
         body = ''
           echo -n (prompt_pwd)
-          echo -n " > "
+          echo -n " % "
         '';
       };
     };
@@ -55,8 +55,8 @@
       shell fish
       shell_integration enabled
 
-      font_family JetBrainsMono Nerd Font
-      font_size 11
+      font_family cherry
+      font_size 10
       
       cursor_trail 3
       cursor_trail_decay 0.1 0.4
