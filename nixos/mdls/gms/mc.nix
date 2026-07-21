@@ -25,7 +25,7 @@
         EnableMangoHud = false;
         Env = "{}";
         FallbackMRBlockedMods = 2;
-        IconTheme = "pe_colored";
+        IconTheme = "OSX";
         IconsDir = "icons";
         IgnoreJavaCompatibility = false;
         IgnoreJavaWizard = false;
@@ -34,6 +34,7 @@
         InstanceDir = "instances";
         JavaArchitecture = "64";
         JavaDir = "java";
+        JavaPath = "/nix/store/55mw2ly3dxh5008li72rx6ilc75hgvr0-openjdk-8u502-b01/bin/java";
         Language = "en_US";
         LastHostname = "box";
         LaunchMaximized = false;
@@ -44,7 +45,7 @@
         MinecraftWinWidth = 854;
         ModDependenciesDisabled = false;
         ModMetadataDisabled = false;
-        MoveModsFromDownloadsDir = false;
+        MoveModsFromDownloadsDir = true;
         NumberOfConcurrentDownloads = 6;
         NumberOfConcurrentTasks = 10;
         NumberOfManualRetries = 1;
@@ -65,9 +66,9 @@
         ShowModIncompat = false;
         SkinsDir = "skins";
         SkipModpackUpdatePrompt = false;
-        StatusBarVisible = true;
+        StatusBarVisible = false;
         TheCat = false;
-        ToolbarsLocked = false;
+        ToolbarsLocked = true;
         UseDiscreteGpu = false;
         UseNativeGLFW = false;
         UseNativeOpenAL = false;
