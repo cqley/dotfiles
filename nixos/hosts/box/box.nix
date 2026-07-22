@@ -2,15 +2,16 @@
 
 {
   imports = [
-    ../../mdls/wm.nix
-    ../../mdls/qksh.nix
-    ../../mdls/vi.nix
-    ../../mdls/yazi.nix
-    ../../mdls/btop.nix
-    ../../mdls/colors.nix
-    ../../mdls/obsidian.nix
-    ../../mdls/gms/dayz.nix
-    ../../mdls/gms/mc.nix
+    ../../modules/wm.nix
+    ../../modules/qksh.nix
+    ../../modules/vi.nix
+    ../../modules/yazi.nix
+    ../../modules/btop.nix
+    ../../modules/colors.nix
+    ../../modules/notes.nix
+    ../../modules/layout.nix
+    ../../modules/games/dayz.nix
+    ../../modules/games/mc.nix
   ];
 
   home.username = "cat";
@@ -31,7 +32,7 @@
       fish_prompt = {
         body = ''
           echo -n (prompt_pwd)
-          echo -n " % "
+          echo -n ' % '
         '';
       };
     };
@@ -80,15 +81,15 @@
     enable = true;
     gtk.enable = true;
     x11.enable = true;
-    package = pkgs.kdePackages.breeze;
-    name = "breeze_cursors";
-    size = 16;
+    package = pkgs.apple-cursor;
+    name = "macOS";
+    size = 20;
   };
 
   home.sessionVariables = {
-    XCURSOR_THEME = "breeze_cursors";
-    XCURSOR_SIZE = "16";
-    QT_CURSOR_SIZE = "16";
+    XCURSOR_THEME = "macOS";
+    XCURSOR_SIZE = "20";
+    QT_CURSOR_SIZE = "20";
     QT_QPA_PLATFORMTHEME = "kde";
   };
 
@@ -103,26 +104,6 @@
     platformTheme.name = "kde";
     style.name = "breeze";
   };
-
-  xdg.configFile = {
-  "dolphinrc".text = ''
-    [General]
-    ShowPreview=true
-    ViewMode=1
-
-    [MainWindow]
-    MenuBar=Disabled
-    ToolBarsMovable=Disabled
-  '';
-
-  "kdeglobals".source = pkgs.runCommand "breeze-dark-white" {} ''
-    sed -E \
-      -e 's/61,174,233/255,255,255/g' \
-      -e 's/24,115,204/255,255,255/g' \
-      -e 's/AccentColor=[0-9]+,[0-9]+,[0-9]+/AccentColor=255,255,255/' \
-      "${pkgs.kdePackages.breeze}/share/color-schemes/BreezeDark.colors" > $out
-  '';
-};
 
   programs.home-manager.enable = true;
 }
