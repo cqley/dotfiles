@@ -4,6 +4,7 @@
   imports = [ 
     ./hardware-configuration.nix
     ./components/wireguard.nix
+    ../../modules/shared.nix
   ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
@@ -104,12 +105,11 @@
     hyprshot
     hyprpolkitagent
     wireguard-tools
-    kdePackages.breeze
-    kdePackages.qtsvg
     imv
     mpv
     wiremix
     zathura
+    libreoffice
   ];
 
   fonts.packages = with pkgs; [
