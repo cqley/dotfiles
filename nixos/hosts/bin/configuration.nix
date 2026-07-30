@@ -1,4 +1,4 @@
-{ config, pkgs, pkgs-unstable, ... }:
+{ config, lib, pkgs, pkgs-unstable, ... }:
 
 {
   imports = [ 
@@ -34,7 +34,7 @@
 
   networking.useDHCP = false;
   networking.interfaces.ens18.ipv4.addresses = [{
-    address = "5.231.118.254";
+    address = "5.231.118.153";
     prefixLength = 24;
   }];
   networking.defaultGateway = {
@@ -76,6 +76,9 @@
     wireguard-tools
   ];
 
+  services.nscd.enable = false;
+  system.nssModules = lib.mkForce [];
+  
   services.openssh = {
     enable = true;
     settings = {
