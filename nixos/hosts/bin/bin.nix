@@ -2,9 +2,9 @@
 
 {
   imports = [
-    ../../modules/vi.nix
-    ../../modules/btop.nix
-    ../../modules/yazi.nix
+    ../../modules/system/files.nix
+    ../../modules/system/btop.nix
+    ../../modules/programs/editor.nix
   ];
 
   home.username = "cat";
@@ -18,7 +18,7 @@
     enable = true;
     shellAbbrs = {
       rebuild = "sudo nixos-rebuild switch --flake /etc/nixos/#bin";
-      update = "nix flake update --flake /etc/nixos/ && sudo nixos-rebuild switch --flake /etc/nixos/#bin";
+      update = "sudo nix flake update --flake /etc/nixos/ && sudo nixos-rebuild switch --flake /etc/nixos/#bin";
     };
     functions = {
       fish_greeting = { body = ""; };

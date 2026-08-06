@@ -3,11 +3,11 @@
 {
   imports = [
     components/wm.nix
-    components/qksh.nix
-    ../../modules/layout.nix
-    ../../modules/vi.nix
-    ../../modules/yazi.nix
-    ../../modules/btop.nix
+    ../../modules/system/qksh.nix
+    ../../modules/system/layout.nix
+    ../../modules/system/files.nix
+    ../../modules/system/btop.nix
+    ../../modules/programs/editor.nix
     ../../modules/colors.nix
     ../../modules/notes.nix
   ];
@@ -23,7 +23,7 @@
     enable = true;
     shellAbbrs = {
       rebuild = "sudo nixos-rebuild switch --flake /etc/nixos/#bed";
-      update = "nix flake update --flake /etc/nixos/ && sudo nixos-rebuild switch --flake /etc/nixos/#bed";
+      update = "sudo nix flake update --flake /etc/nixos/ && sudo nixos-rebuild switch --flake /etc/nixos/#bed";
     };
     functions = {
       fish_greeting = { body = ""; };
