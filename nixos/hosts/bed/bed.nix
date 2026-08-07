@@ -7,9 +7,9 @@
     ../../modules/system/layout.nix
     ../../modules/system/files.nix
     ../../modules/system/btop.nix
-    ../../modules/programs/editor.nix
-    ../../modules/colors.nix
-    ../../modules/notes.nix
+    ../../modules/system/editor.nix
+    ../../modules/misc/colors.nix
+    ../../modules/misc/notes.nix
   ];
 
   home.username = "cat";
