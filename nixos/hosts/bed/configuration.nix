@@ -69,7 +69,6 @@
   };
 
   services.tlp.enable = true;
-  services.mullvad-vpn.enable = true;
   services.udisks2.enable = true;
   programs.hyprland.enable = true;
   programs.fish.enable = true;
@@ -87,10 +86,10 @@
       settings.main.capslock = "home";
     };
   };
-  
+
   users.users.cat = {
     isNormalUser = true;
-    extraGroups = [ "networkmanager" "wheel" "video" ];
+    extraGroups = [ "networkmanager" "wheel" "video" "input" ];
     shell = pkgs.fish;
   };
 
