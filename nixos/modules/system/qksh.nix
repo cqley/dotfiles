@@ -3,6 +3,50 @@ let
   host = osConfig.networking.hostName;
   isbed = host == "bed";
   wpdir = "pictures/wallpapers";
+  sysstat = pkgs.writeCBin "sysstat" ''
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <unistd.h>
+    #include <string.h>
+
+    int main() {
+        long double a[4], b[4];
+        FILE *fp;
+        while (1) {
+            fp = fopen("/proc/stat", "r");
+            if (!fp) break;
+            fscanf(fp, "%*s %lf %lf %lf %lf", &a[0], &a[1], &a[2], &a[3]);
+            fclose(fp);
+
+            sleep(1);
+
+            fp = fopen("/proc/stat", "r");
+            if (!fp) break;
+            fscanf(fp, "%*s %lf %lf %lf %lf", &b[0], &b[1], &b[2], &b[3]);
+            fclose(fp);
+
+            double load = ((b[0]+b[1]+b[2]) - (a[0]+a[1]+a[2])) / ((b[0]+b[1]+b[2]+b[3]) - (a[0]+a[1]+a[2]+a[3])) * 100.0;
+
+            fp = fopen("/proc/meminfo", "r");
+            if (!fp) break;
+            long total = 0, avail = 0;
+            char line[256];
+            while (fgets(line, sizeof(line), fp)) {
+                if (sscanf(line, "MemTotal: %ld kB", &total) == 1) continue;
+                if (sscanf(line, "MemAvailable: %ld kB", &avail) == 1) break;
+            }
+            fclose(fp);
+
+            int mem = total > 0 ? (int)(((double)(total - avail) / total) * 100.0) : 0;
+
+            printf("cpu %d%% | mem %d%%\n", (int)load, mem);
+            fflush(stdout);
+
+            sleep(9);
+        }
+        return 0;
+    }
+  '';
 in {
   xdg.configFile."quickshell/shell.qml".text = ''
     import Quickshell
@@ -33,6 +77,7 @@ in {
             font.pixelSize: 12
             font.weight: Font.Normal
             renderType: Text.NativeRendering
+            textFormat: Text.PlainText
             color: root.colors.special.foreground
         }
 
@@ -70,14 +115,23 @@ in {
         NotificationServer {
             id: notifServer
             keepOnReload: true
+            actionsSupported: true
+            imageSupported: true
+            bodySupported: true
+            persistenceSupported: true
 
             onNotification: (notif) => {
                 if (notifModel.count >= 3) notifModel.remove(0)
+                let app = notif.appName ?? ""
+                let sum = notif.summary ?? ""
+                let bod = notif.body ?? ""
+                if (sum === "" && bod === "" && app !== "") sum = app
+                if (sum === "" && bod !== "") { sum = bod; bod = "" }
                 notifModel.append({
                     nid:     notif.id,
-                    app:     notif.appName   ?? "",
-                    summary: notif.summary   ?? "",
-                    body:    notif.body      ?? "",
+                    app:     app,
+                    summary: sum,
+                    body:    bod,
                     timeout: notif.expireTimeout > 0 ? notif.expireTimeout : 5000
                 })
             }
@@ -193,35 +247,26 @@ in {
 
             property var masterTree: {
                 "root": [
-                    { label: "sys", sub: "sys" },
-                    { label: "sts", sub: "sts" },
-                    { label: "rcd", sub: "rcd" },
-                    { label: "wp",  sub: "wallpapers"  },
-                    { label: "pw",  sub: "pw"  }
+                    { label: "settings",  sub: "settings"  },
+                    { label: "record",    sub: "record"    },
+                    { label: "wallpaper", sub: "wallpapers" },
+                    { label: "power",     sub: "power"     }
                 ],
-                "sys": [
-                    { label: "cat",    cmd: ["${pkgs.kitty}/bin/kitty", "-e", "sudoedit", "/etc/nixos/hosts/${host}/configuration.nix"] },
-                    { label: "${host}", cmd: ["${pkgs.kitty}/bin/kitty", "-e", "sudoedit", "/etc/nixos/hosts/${host}/${host}.nix"]      },
-                    { label: "wm",     cmd: ["${pkgs.kitty}/bin/kitty", "-e", "sudoedit", "/etc/nixos/hosts/${host}/components/wm.nix"] },
-                    { label: "qksh",   cmd: ["${pkgs.kitty}/bin/kitty", "-e", "sudoedit", "/etc/nixos/modules/system/qksh.nix"]         },
-                    { label: "editor", cmd: ["${pkgs.kitty}/bin/kitty", "-e", "sudoedit", "/etc/nixos/modules/system/editor.nix"]       },
-                    { label: "files",  cmd: ["${pkgs.kitty}/bin/kitty", "-e", "sudoedit", "/etc/nixos/modules/system/files.nix"]        }
-                ],
-                "sts": [
+                "settings": [
                     { label: "animations", sub: "animations" },
                     { label: "bar", sub: "bar" }
                 ],
                 "animations": [
-                    { label: "fade", cmd: ["${pkgs.bash}/bin/bash", "-c", "${pkgs.hyprland}/bin/hyprctl eval 'hl.animation({ leaf = \"workspaces\", enabled = true, speed = 1.94, bezier = \"almostLinear\", style = \"fade\" })' && ${pkgs.hyprland}/bin/hyprctl eval 'hl.animation({ leaf = \"specialWorkspace\", enabled = true, speed = 1.94, bezier = \"almostLinear\", style = \"fade\" })' && ${pkgs.libnotify}/bin/notify-send animations fade"] },
-                    { label: "vertical", cmd: ["${pkgs.bash}/bin/bash", "-c", "${pkgs.hyprland}/bin/hyprctl eval 'hl.animation({ leaf = \"workspaces\", enabled = true, speed = 5, bezier = \"hard\", style = \"slidevert\" })' && ${pkgs.hyprland}/bin/hyprctl eval 'hl.animation({ leaf = \"specialWorkspace\", enabled = true, speed = 5, bezier = \"hard\", style = \"slidevert\" })' && ${pkgs.libnotify}/bin/notify-send animations vertical"] },
-                    { label: "horizontal", cmd: ["${pkgs.bash}/bin/bash", "-c", "${pkgs.hyprland}/bin/hyprctl eval 'hl.animation({ leaf = \"workspaces\", enabled = true, speed = 5, bezier = \"hard\", style = \"slide\" })' && ${pkgs.hyprland}/bin/hyprctl eval 'hl.animation({ leaf = \"specialWorkspace\", enabled = true, speed = 5, bezier = \"hard\", style = \"slide\" })' && ${pkgs.libnotify}/bin/notify-send animations horizontal"] }
+                    { label: "fade", cmd: ["${pkgs.bash}/bin/bash", "-c", "${pkgs.hyprland}/bin/hyprctl --batch 'eval hl.animation({ leaf = \"workspaces\", enabled = true, speed = 1.94, bezier = \"almostLinear\", style = \"fade\" }) ; eval hl.animation({ leaf = \"specialWorkspace\", enabled = true, speed = 1.94, bezier = \"almostLinear\", style = \"fade\" })' && ${pkgs.libnotify}/bin/notify-send animations fade"] },
+                    { label: "vertical", cmd: ["${pkgs.bash}/bin/bash", "-c", "${pkgs.hyprland}/bin/hyprctl --batch 'eval hl.animation({ leaf = \"workspaces\", enabled = true, speed = 5, bezier = \"hard\", style = \"slidevert\" }) ; eval hl.animation({ leaf = \"specialWorkspace\", enabled = true, speed = 5, bezier = \"hard\", style = \"slidevert\" })' && ${pkgs.libnotify}/bin/notify-send animations vertical"] },
+                    { label: "horizontal", cmd: ["${pkgs.bash}/bin/bash", "-c", "${pkgs.hyprland}/bin/hyprctl --batch 'eval hl.animation({ leaf = \"workspaces\", enabled = true, speed = 5, bezier = \"hard\", style = \"slide\" }) ; eval hl.animation({ leaf = \"specialWorkspace\", enabled = true, speed = 5, bezier = \"hard\", style = \"slide\" })' && ${pkgs.libnotify}/bin/notify-send animations horizontal"] }
                 ],
                 "bar":         [{ label: "position", sub: "barPosition" }, { label: "layout", sub: "barLayout" }, { label: "mode", sub: "barMode" }, { label: "look", sub: "barLook" }],
                 "barPosition": [{ label: "top", barPos: "top" }, { label: "bottom", barPos: "bottom" }],
                 "barLayout":   [{ label: "minimal", barLyt: "minimal" }, { label: "full", barLyt: "full" }],
-                "barMode":     [{ label: "performance", centerLyt: "performance" }, { label: "default", centerLyt: "default" }, { label: "pile", centerLyt: "pile" }],
+                "barMode":     [{ label: "performance", centerLyt: "performance" }, { label: "default", centerLyt: "default" }, { label: "pile", centerLyt: "pile" }, { label: "alphabet", centerLyt: "alphabet" }, { label: "english", centerLyt: "english" }, { label: "numbers", centerLyt: "numbers" }],
                 "barLook":     [{ label: "float", barLook: "float" }, { label: "fill", barLook: "fill" }],
-                "pw": [
+                "power": [
                     { label: "lock",     cmd: [""]                                      },
                     { label: "logout",   cmd: ["${pkgs.hyprland}/bin/hyprctl", "dispatch", "hl.dsp.exit()"]  },
                     { label: "reboot",   cmd: ["${pkgs.systemd}/bin/systemctl", "reboot"]                   },
@@ -242,7 +287,7 @@ in {
             function masterItemsForLevel(l) {
                 if (l === "wallpapers") return masterWpItems
                 if (l === "rcdOutput")  return masterRcdOutItems
-                if (l === "rcd")        return rcdItems()
+                if (l === "record")     return rcdItems()
                 return masterTree[l] ?? masterTree["root"]
             }
 
@@ -497,7 +542,7 @@ in {
 
             Process {
                 id: sysProc
-                command: ["${pkgs.bash}/bin/bash", "-c", "while true; do echo \"cpu $(${pkgs.gnugrep}/bin/grep 'cpu ' /proc/stat | ${pkgs.gawk}/bin/awk '{print int(($2+$4)*100/($2+$4+$5))}')% | mem $(${pkgs.procps}/bin/free | ${pkgs.gawk}/bin/awk '/Mem:/ {print int($3/$2*100)}')%\"; ${pkgs.coreutils}/bin/sleep 10; done"]
+                command: ["${sysstat}/bin/sysstat"]
                 running: barSettings.centerMode === "performance"
                 stdout: SplitParser {
                     onRead: data => { root.sysStats = data.trim() }
@@ -706,10 +751,15 @@ in {
                                 property bool  isActive:  Hyprland.focusedWorkspace?.id === wsId
                                 property bool  isUrgent:  ws?.urgent ?? false
                                 property bool  hovered:   harea.containsMouse
-                                property string kanji:    (["一","二","三","四","五","六","七","八","九","十"])[index]
+                                property string txt: {
+                                    if (barSettings.centerMode === "alphabet") return (["a","b","c","d","e","f","g","h","i","j"])[index]
+                                    if (barSettings.centerMode === "english") return (["one","two","three","four","five","six","seven","eight","nine","ten"])[index]
+                                    if (barSettings.centerMode === "numbers") return (["1","2","3","4","5","6","7","8","9","10"])[index]
+                                    return (["一","二","三","四","五","六","七","八","九","十"])[index]
+                                }
 
                                 visible: ws !== null || isActive
-                                width:   visible ? Math.round(fm.advanceWidth(kanji)) + 16 : 0
+                                width:   visible ? Math.round(fm.advanceWidth(txt)) + 16 : 0
                                 height:  parent.height
 
                                 Rectangle {
@@ -725,7 +775,7 @@ in {
                                          : parent.isActive ? configRoot.colors.special.background 
                                          : parent.hovered  ? configRoot.colors.special.foreground 
                                          : configRoot.colors.colors.color7 
-                                    text: parent.kanji
+                                    text: parent.txt
                                 }
                                 MouseArea {
                                     id: harea
@@ -1034,35 +1084,12 @@ in {
             fullWidth: true
 
             implicitWidth:  Math.round(root.implicitWidth / 3)
-            implicitHeight: notifModel.count * 34 + (notifModel.count > 1 ? 20 : 0)
+            implicitHeight: notifModel.count * 34
 
             Column {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Math.round(root.implicitWidth / 3)
                 spacing: 0
-
-                Rectangle {
-                    visible: notifModel.count > 1
-                    width: parent.width
-                    height: 20
-                    color: configRoot.colors.special.background
-
-                    MText {
-                        anchors.right: parent.right
-                        anchors.rightMargin: 10
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "clear all"
-                        font.pixelSize: 10
-                        color: clearAllMouse.containsMouse ? configRoot.colors.special.foreground : configRoot.colors.colors.color7
-                        MouseArea {
-                            id: clearAllMouse
-                            anchors.fill: parent
-                            anchors.margins: -6
-                            hoverEnabled: true
-                            onClicked: root.clearAllNotifs()
-                        }
-                    }
-                }
 
                 Repeater {
                     model: notifModel
@@ -1072,6 +1099,7 @@ in {
                         width:  Math.round(root.implicitWidth / 3)
                         height: 34
                         color: configRoot.colors.special.background
+                        clip: true
 
                         Rectangle {
                             visible: index > 0
@@ -1097,20 +1125,22 @@ in {
 
                             MText {
                                 width:          parent.width
-                                text:           model.summary !== "" ? model.summary : model.app
+                                text:           model.summary !== "" ? model.summary : (model.app !== "" ? model.app : "notification")
                                 font.pixelSize: 11
                                 font.weight:    Font.Medium
                                 color:          configRoot.colors.special.foreground
                                 elide:          Text.ElideRight
+                                maximumLineCount: 1
                             }
 
                             MText {
-                                visible:        model.body !== "" && model.summary !== ""
+                                visible:        model.body !== ""
                                 width:          parent.width
                                 text:           model.body
                                 font.pixelSize: 10
                                 color:          configRoot.colors.colors.color7
                                 elide:          Text.ElideRight
+                                maximumLineCount: 1
                             }
                         }
 
