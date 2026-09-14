@@ -118,7 +118,7 @@
           center = true,
           size = "600 600",
       })
-
+      
       bind(mod .. " + Q", exec(terminal))
       bind(mod .. " + R", exec("quickshell ipc call menu toggle"))
       bind(mod .. " + T", exec("quickshell ipc call master toggle"))
