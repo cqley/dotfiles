@@ -78,7 +78,7 @@
     git
     kitty
     tmux
-    ungoogled-chromium
+    brave-origin
     wl-clipboard
     libnotify
     quickshell
@@ -88,6 +88,7 @@
     wireguard-tools
     imv
     mpv
+    ouch
     wiremix
     zathura
     libreoffice
