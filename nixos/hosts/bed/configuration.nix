@@ -78,7 +78,7 @@
     git
     kitty
     tmux
-    brave-origin
+    pkgs-unstable.brave-origin
     wl-clipboard
     libnotify
     quickshell
@@ -86,6 +86,7 @@
     hyprshot
     hyprpolkitagent
     wireguard-tools
+    dnsutils
     imv
     mpv
     ouch
