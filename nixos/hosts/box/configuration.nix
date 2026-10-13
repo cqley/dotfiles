@@ -101,6 +101,8 @@ environment.systemPackages = with pkgs; [
     libreoffice
     kdePackages.kdenlive
     gpu-screen-recorder
+    ddcutils
+    i2c-tools
   ];
 
   fonts.packages = with pkgs; [
