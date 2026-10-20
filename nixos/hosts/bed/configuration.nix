@@ -108,10 +108,12 @@
     coreutils
     awww
     gawk
+    grim
     claude-code
   ];
 
   fonts.packages = with pkgs; [
+    inter
     cherry
     noto-fonts
     noto-fonts-cjk-sans
