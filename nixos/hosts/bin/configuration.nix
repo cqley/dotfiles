@@ -50,12 +50,12 @@
   };
 
   environment.systemPackages = with pkgs; [
-    git
     kitty
     tmux
-    ouch
-    wireguard-tools
+    git
     dnsutils
+    wireguard-tools
+    ouch
     claude-code
   ];
 

@@ -32,7 +32,7 @@ config({
     general = {
         gaps_in = 2.5,
         gaps_out = 5,
-        border_size = 0,
+        border_size = 1,
         resize_on_border = false,
         col = { active_border = border_color },
         allow_tearing = false,
@@ -142,6 +142,7 @@ bind(mod .. " + J", exec("quickshell ipc call audio toggle"))
 bind(mod .. " + X", exec("quickshell ipc call mic toggle"))
 bind(mod .. " + K", exec("quickshell ipc call brightness toggle"))
 bind(mod .. " + I", exec("quickshell ipc call battery toggle"))
+bind(mod .. " + G", exec("quickshell ipc call mixer toggle"))
 
 bind(mod .. " + HOME", exec("quickshell ipc call screenshot toggle"))
 bind("ALT + S", exec("quickshell ipc call screenshot region"))
