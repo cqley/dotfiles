@@ -5,6 +5,7 @@
 
   programs.btop = {
     enable = true;
+    package = pkgs.btop.override { cudaSupport = true; };
     settings = {
       color_theme = "colors";
       theme_background = true;
@@ -21,7 +22,7 @@
       base_10_bitrate = "Auto";
       log_level = "WARNING";
       save_config_on_exit = true;
-      shown_boxes = "cpu mem net proc";
+      shown_boxes = "cpu mem net proc gpu0";
       graph_symbol = "braille";
       graph_symbol_cpu = "default";
       graph_symbol_gpu = "default";
