@@ -48,6 +48,22 @@ let
   prep = pkgs.writeShellScript "passprep" ''
     exec ${pkgs.util-linux}/bin/setpriv --reuid=pass --regid=pass --init-groups --no-new-privs -- ${setup}
   '';
+  crx = pkgs.fetchurl {
+    url = "https://github.com/browserpass/browserpass-extension/releases/download/3.13.0/browserpass-github-3.13.0.crx";
+    hash = "sha256-ovdWTW/B+lhIG/xaD650YX42pyRP9532Cp2km8IKdec=";
+  };
+  update = pkgs.writeText "update.xml" ''
+    <?xml version="1.0" encoding="UTF-8"?>
+    <gupdate xmlns="http://www.google.com/update2/response" protocol="2.0">
+      <app appid="pjmbgaakjkbhpopmakjoedenlfdmcdgm">
+        <updatecheck codebase="https://pass.bin/ext/browserpass.crx" version="3.13.0"/>
+      </app>
+    </gupdate>
+  '';
+  ext = pkgs.linkFarm "browserpass" {
+    "browserpass.crx" = crx;
+    "update.xml" = update;
+  };
 in
 {
   network.services.pass = {
@@ -108,6 +124,7 @@ in
   services.nginx.virtualHosts."pass" = {
     extraConfig = "client_max_body_size 13m;";
     locations."/assets/".alias = "/etc/assets/";
+    locations."/ext/".alias = "${ext}/";
     locations."/".proxyPass = "http://unix:/run/pass.sock";
   };
 }

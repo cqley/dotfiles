@@ -79,7 +79,20 @@ in
     };
   };
 
-  programs.browserpass.enable = true;
+  environment.etc = builtins.listToAttrs (builtins.concatMap (dir: [
+    {
+      name = "${dir}/native-messaging-hosts/com.github.browserpass.native.json";
+      value.source = "${pkgs.browserpass}/lib/browserpass/hosts/chromium/com.github.browserpass.native.json";
+    }
+    {
+      name = "${dir}/policies/managed/browserpass.json";
+      value.text = builtins.toJSON {
+        ExtensionInstallForcelist = [ "pjmbgaakjkbhpopmakjoedenlfdmcdgm;https://pass.bin/ext/update.xml" ];
+      };
+    }
+  ]) [ "chromium" "opt/chrome" "opt/brave" "opt/vivaldi" ]);
+
+  programs.firefox.nativeMessagingHosts.packages = [ pkgs.browserpass ];
 
   programs.gnupg.agent = {
     enable = true;
