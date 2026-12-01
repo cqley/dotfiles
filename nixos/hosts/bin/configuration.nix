@@ -17,7 +17,7 @@
     ./components/network/music.nix
     ./components/network/share.nix
     ./components/network/notes.nix
-    ./components/network/pass.nix
+    ./components/network/vault.nix
     ./components/network/git.nix
     ./components/streaming/jellyfin.nix
     ./components/streaming/aiostreams.nix

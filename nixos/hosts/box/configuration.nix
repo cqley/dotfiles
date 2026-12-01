@@ -16,7 +16,6 @@
     ../../modules/misc/public.nix
     ../../modules/misc/ariang.nix
     ../../modules/misc/espanso.nix
-    ../../modules/misc/pass.nix
     ../../modules/misc/mc.nix
   ];
   

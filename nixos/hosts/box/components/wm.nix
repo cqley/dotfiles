@@ -118,13 +118,6 @@
         size = "600 600",
     })
 
-    hl.window_rule({
-        match = { initial_class = "^passpick$" },
-        float = true,
-        center = true,
-        size = "600 360",
-    })
-
     bind(mod .. " + Q", exec(terminal))
     bind(mod .. " + B", exec(browser))
     bind(mod .. " + R", exec("quickshell ipc call launcher toggle"))
@@ -150,7 +143,6 @@
     bind(mod .. " + J", exec("quickshell ipc call dashboard toggle"))
     bind(mod .. " + F11", exec("quickshell ipc call notch toggle"))
     bind(mod .. " + SHIFT + L", exec("quickshell ipc call lock toggle"))
-    bind(mod .. " + SHIFT + P", exec("passpick"))
 
     bind(mod .. " + HOME", exec("quickshell ipc call screenshot toggle"))
     bind("ALT + S", exec("quickshell ipc call screenshot region"))
