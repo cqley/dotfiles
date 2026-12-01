@@ -1,7 +1,6 @@
 { config, lib, pkgs, ... }:
 
 let
-  host = config.networking.hostName;
   font = "Libertinus Serif 11";
   gtk = theme: ''
     [Settings]
@@ -80,7 +79,6 @@ in
 
   environment.systemPackages = [ pkgs.apple-cursor pkgs.adw-gtk3 ];
 
-  home.files.".config/hypr/hyprland.lua".link = "/etc/nixos/hosts/${host}/components/hyprland.lua";
   home.files.".config/hypr/.luarc.json".text = builtins.toJSON {
     diagnostics.globals = [ "hl" ];
     workspace.library = [ "${config.programs.hyprland.package}/share/hypr/stubs" ];

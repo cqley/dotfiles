@@ -12,19 +12,13 @@ let
       source = lib.mkOption {
         type = lib.types.path;
       };
-      link = lib.mkOption {
-        type = lib.types.nullOr lib.types.str;
-        default = null;
-      };
     };
     config.source = lib.mkIf (config.text != null)
       (pkgs.writeText (lib.strings.sanitizeDerivationName (baseNameOf name)) config.text);
   });
 
-  target = f: if f.link != null then f.link else "${f.source}";
-
   links = pkgs.writeText "home" (lib.concatStrings
-    (lib.mapAttrsToList (path: f: "${path}\t${target f}\n") cfg.files));
+    (lib.mapAttrsToList (path: f: "${path}\t${f.source}\n") cfg.files));
 
   apply = pkgs.writeShellScript "home" ''
     set -eu
@@ -33,15 +27,6 @@ let
     state=.local/state/home
     mkdir -p "$state"
     touch "$state/links"
-
-    if [ -e .local/state/home-manager ]; then
-      find .config .local/share .icons -xdev -lname '/nix/store/*-home-manager-files/*' -delete 2>/dev/null || true
-      for f in .gtkrc-2.0 .Xresources .manpath; do
-        case "$(readlink "$f" || true)" in /nix/store/*-home-manager-files/*) rm "$f" ;; esac
-      done
-      find .config .local/share/fish .local/share/nvim .local/share/icons .icons -xdev -depth -type d -empty -delete 2>/dev/null || true
-      rm -rf .local/state/home-manager .local/state/nix/profiles/home-manager*
-    fi
 
     awk -F '\t' 'NR == FNR { keep[$1]; next } !($1 in keep)' ${links} "$state/links" |
     while IFS="$tab" read -r path old; do

@@ -4,6 +4,7 @@
   imports = [ 
     ./hardware-configuration.nix
     ./components/wireguard.nix
+    ./components/wm.nix
     ../../modules/system/core.nix
     ../../modules/system/names.nix
     ../../modules/system/mesh.nix
