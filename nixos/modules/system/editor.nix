@@ -1,28 +1,28 @@
-{ config, pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
-  neovim = {
-    enable = true;
-    defaultEditor = true;
+  tools = with pkgs; [
+    ripgrep
+    fd
+    wl-clipboard
+    nixd
+    nixfmt
+    lua-language-server
+    stylua
+    typescript-language-server
+    vscode-langservers-extracted
+    prettierd
+    bash-language-server
+    shfmt
+  ];
+
+  nvim = pkgs.wrapNeovimUnstable pkgs.neovim-unwrapped {
     viAlias = true;
     vimAlias = true;
     withRuby = false;
     withPython3 = false;
 
-    extraPackages = with pkgs; [
-      ripgrep
-      fd
-      wl-clipboard
-      nixd
-      nixfmt
-      lua-language-server
-      stylua
-      typescript-language-server
-      vscode-langservers-extracted
-      prettierd
-      bash-language-server
-      shfmt
-    ];
+    wrapperArgs = [ "--suffix" "PATH" ":" (lib.makeBinPath tools) ];
 
     plugins = with pkgs.vimPlugins; [
       lualine-nvim
@@ -43,7 +43,7 @@ let
       render-markdown-nvim
     ];
 
-    initLua = ''
+    luaRcContent = ''
       vim.opt.number = true
       vim.opt.statuscolumn = "%l %s"
       vim.opt.tabstop = 2
@@ -242,11 +242,9 @@ let
   };
 in
 {
-  home-manager.users.cat.programs.neovim = neovim;
-  home-manager.users.root = {
-    programs.neovim = neovim;
-    xdg.configFile."nvim/init.lua".force = true;
-    home.stateVersion = "26.05";
+  environment.systemPackages = [ nvim ];
+  environment.variables = {
+    EDITOR = "nvim";
+    VISUAL = "nvim";
   };
-  environment.systemPackages = [ config.home-manager.users.root.programs.neovim.finalPackage ];
 }

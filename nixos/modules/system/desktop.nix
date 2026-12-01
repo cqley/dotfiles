@@ -1,0 +1,88 @@
+{ config, lib, pkgs, ... }:
+
+let
+  host = config.networking.hostName;
+  font = "Libertinus Serif 11";
+  gtk = theme: ''
+    [Settings]
+    gtk-cursor-theme-name=macOS
+    gtk-cursor-theme-size=20
+    gtk-font-name=${font}
+  '' + lib.optionalString theme "gtk-theme-name=adw-gtk3-dark\n";
+in
+{
+  programs.fish = {
+    interactiveShellInit = ''
+      test -r ~/.colors/sequences; and cat ~/.colors/sequences
+      set -g fish_color_param normal
+      set -g fish_color_command normal
+    '';
+    loginShellInit = ''
+      if test -z "$DISPLAY" -a (tty) = /dev/tty1
+          exec start-hyprland
+      end
+    '';
+  };
+
+  environment.etc."xdg/kitty/kitty.conf".text = ''
+    include ~/.colors/kitty.conf
+
+    shell fish
+    shell_integration no-cursor
+
+    font_family Courier Prime
+    font_size 12
+
+    cursor_shape beam
+    cursor_blink_interval 1
+
+    confirm_os_window_close 0
+    remember_window_size no
+    allow_remote_control no
+
+    background_opacity 1
+    background_blur 1
+    dynamic_background_opacity 1
+    scrollbar_handle_opacity 0
+    scrollbar_track_opacity 0
+    scrollbar_track_hover_opacity 0
+  '';
+
+  environment.etc."xdg/gtk-3.0/settings.ini".text = gtk true;
+  environment.etc."xdg/gtk-4.0/settings.ini".text = gtk false;
+
+  programs.dconf.profiles.user.databases = [{
+    settings."org/gnome/desktop/interface" = {
+      cursor-size = lib.gvariant.mkInt32 20;
+      cursor-theme = "macOS";
+      font-name = font;
+      gtk-theme = "adw-gtk3-dark";
+    };
+  }];
+
+  qt = {
+    enable = true;
+    platformTheme = "kde";
+    style = "breeze";
+  };
+
+  fonts.fontconfig.defaultFonts = {
+    serif = [ "Libertinus Serif" ];
+    sansSerif = [ "Libertinus Serif" ];
+    monospace = [ "Courier Prime" ];
+  };
+
+  environment.sessionVariables = {
+    XCURSOR_THEME = "macOS";
+    XCURSOR_SIZE = "20";
+    QT_CURSOR_SIZE = "20";
+  };
+
+  environment.systemPackages = [ pkgs.apple-cursor pkgs.adw-gtk3 ];
+
+  home.files.".config/hypr/hyprland.lua".link = "/etc/nixos/hosts/${host}/components/hyprland.lua";
+  home.files.".config/hypr/.luarc.json".text = builtins.toJSON {
+    diagnostics.globals = [ "hl" ];
+    workspace.library = [ "${config.programs.hyprland.package}/share/hypr/stubs" ];
+  };
+}

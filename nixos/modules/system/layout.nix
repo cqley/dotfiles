@@ -1,17 +1,21 @@
-{ ... }:
+{ lib, ... }:
 
-{
-  xdg.userDirs = {
-    enable = true;
-    createDirectories = true;
-    download = "/home/cat/downloads";
-    documents = "/home/cat/documents";
-    pictures = "/home/cat/pictures";
-    videos = "/home/cat/videos";
-    music = "/home/cat/music";
-    desktop = "/home/cat/desktop";
-    publicShare = "/home/cat/public";
-    templates = "/home/cat/templates";
-    projects = "/home/cat/projects";
+let
+  dirs = {
+    DESKTOP = "desktop";
+    DOCUMENTS = "documents";
+    DOWNLOAD = "downloads";
+    MUSIC = "music";
+    PICTURES = "pictures";
+    PROJECTS = "projects";
+    PUBLICSHARE = "public";
+    TEMPLATES = "templates";
+    VIDEOS = "videos";
   };
+in
+{
+  home.dirs = lib.attrValues dirs;
+  home.files.".config/user-dirs.conf".text = "enabled=False";
+  home.files.".config/user-dirs.dirs".text = lib.concatStrings
+    (lib.mapAttrsToList (k: v: "XDG_${k}_DIR=\"/home/cat/${v}\"\n") dirs);
 }

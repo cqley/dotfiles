@@ -23,6 +23,8 @@
     ../../modules/system/core.nix
     ../../modules/system/names.nix
     ../../modules/system/editor.nix
+    ../../modules/system/files.nix
+    ../../modules/system/btop.nix
     ../../modules/misc/public.nix
   ];
 
@@ -45,7 +47,6 @@
   };
   networking.nameservers = [ "1.1.1.1" "8.8.8.8" ];
 
-  programs.fish.enable = true;
 
   users.users.cat = {
     isNormalUser = true;

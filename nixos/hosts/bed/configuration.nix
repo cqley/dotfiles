@@ -8,8 +8,13 @@
     ../../modules/system/names.nix
     ../../modules/system/mesh.nix
     ../../modules/system/editor.nix
+    ../../modules/system/files.nix
+    ../../modules/system/btop.nix
+    ../../modules/system/layout.nix
+    ../../modules/system/desktop.nix
     ../../modules/misc/public.nix
     ../../modules/misc/ariang.nix
+    ../../modules/misc/espanso.nix
   ];
   
   boot.loader.systemd-boot.enable = true;
@@ -54,7 +59,6 @@
   services.udisks2.enable = true;
   services.upower.enable = true;
   programs.hyprland.enable = true;
-  programs.fish.enable = true;
   programs.dconf.enable = true;
   hardware.uinput.enable = true;
 

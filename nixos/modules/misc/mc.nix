@@ -1,9 +1,9 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 {
-  home.packages = [ pkgs.prismlauncher ];
+  environment.systemPackages = [ pkgs.prismlauncher ];
 
-  home.file.".local/share/PrismLauncher/prismlauncher.cfg" = {
+  home.files.".local/share/PrismLauncher/prismlauncher.cfg" = {
     text = pkgs.lib.generators.toINI {} {
       General = {
         ApplicationTheme = "dark";
@@ -75,6 +75,5 @@
         UserAskedAboutAutomaticJavaDownload = true;
       };
     };
-    force = true;
   };
 }

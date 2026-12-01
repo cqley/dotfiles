@@ -1,4 +1,4 @@
-{ config, pkgs, pkgs-unstable, ... }:
+{ config, lib, pkgs, pkgs-unstable, ... }:
 
 {
   imports = [ 
@@ -8,8 +8,14 @@
     ../../modules/system/names.nix
     ../../modules/system/mesh.nix
     ../../modules/system/editor.nix
+    ../../modules/system/files.nix
+    ../../modules/system/btop.nix
+    ../../modules/system/layout.nix
+    ../../modules/system/desktop.nix
     ../../modules/misc/public.nix
     ../../modules/misc/ariang.nix
+    ../../modules/misc/espanso.nix
+    ../../modules/misc/mc.nix
   ];
   
   boot.loader.grub = {
@@ -60,7 +66,11 @@
 
   services.udisks2.enable = true;
   programs.hyprland.enable = true;
-  programs.fish.enable = true;
+
+  environment.etc."xdg/kitty/kitty.conf".text = lib.mkAfter ''
+    cursor_trail 3
+    cursor_trail_decay 0.1 0.4
+  '';
   programs.dconf.enable = true;
   programs.steam.enable = true;
   programs.steam.extraCompatPackages = with pkgs; [
