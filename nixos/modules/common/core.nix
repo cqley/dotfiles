@@ -1,7 +1,29 @@
-{ ... }:
+{ pkgs, pkgs-unstable, ... }:
 
 {
-  imports = [ ./home.nix ./shell.nix ];
+  imports = [ ./home.nix ./shell.nix ./ssh.nix ];
+
+  users.users.cat = {
+    isNormalUser = true;
+    description = "cat";
+    extraGroups = [ "networkmanager" "wheel" ];
+    shell = pkgs.fish;
+  };
+
+  networking.networkmanager.enable = true;
+  programs.nix-ld.enable = true;
+  programs.git.enable = true;
+
+  environment.systemPackages = with pkgs; [
+    claude-code
+    pkgs-unstable.codex
+    dnsutils
+    kitty
+    ouch
+    sox
+    tmux
+    wireguard-tools
+  ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   nix.settings.auto-optimise-store = true;
@@ -41,11 +63,6 @@
     keepEnv = true;
     persist = true;
   }];
-
-  programs.ssh.extraConfig = ''
-    ServerAliveInterval 30
-    ServerAliveCountMax 3
-  '';
 
   nixpkgs.config.allowUnfree = true;
 

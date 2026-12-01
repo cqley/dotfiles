@@ -16,8 +16,9 @@
     "kernel.kexec_load_disabled" = 1;
   };
 
-  services.openssh = {
-    authorizedKeysInHomedir = false;
-    settings.AllowUsers = [ "cat" "git" ];
+  services.openssh.settings = {
+    AllowUsers = [ "git" ];
+    ClientAliveInterval = 30;
+    ClientAliveCountMax = 3;
   };
 }

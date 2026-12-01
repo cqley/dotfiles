@@ -5,18 +5,18 @@
     ./hardware-configuration.nix
     ./components/wireguard.nix
     ./components/wm.nix
-    ../../modules/system/core.nix
-    ../../modules/system/names.nix
-    ../../modules/system/mesh.nix
-    ../../modules/system/editor.nix
-    ../../modules/system/files.nix
-    ../../modules/system/btop.nix
-    ../../modules/system/layout.nix
-    ../../modules/system/desktop.nix
-    ../../modules/misc/public.nix
-    ../../modules/misc/ariang.nix
-    ../../modules/misc/espanso.nix
-    ../../modules/misc/mc.nix
+    ../../modules/common/core.nix
+    ../../modules/common/names.nix
+    ../../modules/desktop/mesh.nix
+    ../../modules/common/editor.nix
+    ../../modules/common/files.nix
+    ../../modules/common/btop.nix
+    ../../modules/desktop/layout.nix
+    ../../modules/desktop/desktop.nix
+    ../../modules/common/public.nix
+    ../../modules/desktop/ariang.nix
+    ../../modules/desktop/espanso.nix
+    ../../modules/desktop/mc.nix
   ];
   
   boot.loader.grub = {
@@ -33,7 +33,6 @@
   services.fstrim.enable = true;
   
   networking.hostName = "box";
-  networking.networkmanager.enable = true;
 
   hardware.graphics = {
     enable = true;
@@ -78,8 +77,6 @@
     proton-ge-bin
   ];
 
-  programs.nix-ld.enable = true;
-
   xdg.portal = {
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
@@ -93,40 +90,27 @@
     };
   };
 
-  users.users.cat = {
-    isNormalUser = true;
-    description = "cat";
-    extraGroups = [ "networkmanager" "wheel" "input" ];
-    shell = pkgs.fish;
-  };
+  users.users.cat.extraGroups = [ "input" ];
 
   environment.systemPackages = with pkgs; [
-    git
-    coreutils
-    gawk
-    ouch
-    dnsutils
-    wireguard-tools
-    kitty
-    tmux
-    pkgs-unstable.quickshell
     awww
-    wl-clipboard
-    libnotify
     brightnessctl
-    ddcutil
-    grim
-    gpu-screen-recorder
-    imv
-    mpv
-    imagemagick
-    kdePackages.kdenlive
-    wiremix
-    zathura
-    libreoffice
-    claude-code
-    sox
     cava
+    coreutils
+    ddcutil
+    gawk
+    gpu-screen-recorder
+    grim
+    imagemagick
+    imv
+    kdePackages.kdenlive
+    libnotify
+    libreoffice
+    mpv
+    pkgs-unstable.quickshell
+    wiremix
+    wl-clipboard
+    zathura
   ];
 
   fonts.packages = with pkgs; [

@@ -5,17 +5,17 @@
     ./hardware-configuration.nix
     ./components/wireguard.nix
     ./components/wm.nix
-    ../../modules/system/core.nix
-    ../../modules/system/names.nix
-    ../../modules/system/mesh.nix
-    ../../modules/system/editor.nix
-    ../../modules/system/files.nix
-    ../../modules/system/btop.nix
-    ../../modules/system/layout.nix
-    ../../modules/system/desktop.nix
-    ../../modules/misc/public.nix
-    ../../modules/misc/ariang.nix
-    ../../modules/misc/espanso.nix
+    ../../modules/common/core.nix
+    ../../modules/common/names.nix
+    ../../modules/desktop/mesh.nix
+    ../../modules/common/editor.nix
+    ../../modules/common/files.nix
+    ../../modules/common/btop.nix
+    ../../modules/desktop/layout.nix
+    ../../modules/desktop/desktop.nix
+    ../../modules/common/public.nix
+    ../../modules/desktop/ariang.nix
+    ../../modules/desktop/espanso.nix
   ];
   
   boot.loader.systemd-boot.enable = true;
@@ -27,7 +27,6 @@
   services.fstrim.enable = true;
   
   networking.hostName = "bed";
-  networking.networkmanager.enable = true;
 
   hardware.graphics = {
     enable = true;
@@ -63,8 +62,6 @@
   programs.dconf.enable = true;
   hardware.uinput.enable = true;
 
-  programs.nix-ld.enable = true;
-
   xdg.portal = {
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
@@ -79,37 +76,25 @@
   };
 
 
-  users.users.cat = {
-    isNormalUser = true;
-    extraGroups = [ "networkmanager" "wheel" "video" "input" "uinput" ];
-    shell = pkgs.fish;
-  };
+  users.users.cat.extraGroups = [ "video" "input" "uinput" ];
 
   environment.systemPackages = with pkgs; [
-    git
+    awww
+    brightnessctl
+    cava
     coreutils
     gawk
-    ouch
-    dnsutils
-    wireguard-tools
-    kitty
-    tmux
-    pkgs-unstable.quickshell
-    awww
-    wl-clipboard
-    libnotify
-    brightnessctl
-    grim
     gpu-screen-recorder
-    imv
-    mpv
+    grim
     imagemagick
-    wiremix
-    zathura
+    imv
+    libnotify
     libreoffice
-    claude-code
-    sox
-    cava
+    mpv
+    pkgs-unstable.quickshell
+    wiremix
+    wl-clipboard
+    zathura
   ];
 
   fonts.packages = with pkgs; [

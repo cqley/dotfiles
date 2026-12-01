@@ -9,7 +9,7 @@
   users.groups.dash = {};
 
   systemd.services.dashstatus = {
-    script = builtins.readFile ./sites/dashboard/fast.sh;
+    script = builtins.readFile ./dashboard/fast.sh;
     path = [ pkgs.systemd pkgs.coreutils pkgs.gawk pkgs.jq pkgs.openssh pkgs.wireguard-tools pkgs.getent ];
     serviceConfig = {
       Type = "oneshot";
@@ -30,7 +30,7 @@
   };
 
   systemd.services.dashstorage = {
-    script = builtins.readFile ./sites/dashboard/slow.sh;
+    script = builtins.readFile ./dashboard/slow.sh;
     path = [ pkgs.coreutils pkgs.jq ];
     serviceConfig = {
       Type = "oneshot";
@@ -50,8 +50,8 @@
     };
   };
 
-  environment.etc."dash/index.html".source = ./sites/dashboard/dashboard.html;
-  environment.etc."dash/404.html".source = ./sites/dashboard/404.html;
+  environment.etc."dash/index.html".source = ./dashboard/dashboard.html;
+  environment.etc."dash/404.html".source = ./dashboard/404.html;
 
   services.nginx.virtualHosts."dash" = {
     root = "/etc/dash";

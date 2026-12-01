@@ -98,8 +98,6 @@ let
       map("n", "<leader>gr", "<cmd>Gitsigns reset_hunk<cr>", {desc = "reset hunk"})
       map("n", "<leader>gb", "<cmd>Gitsigns blame_line<cr>", {desc = "blame line"})
 
-      -- theme from ~/.colors/colors.lua, reloaded when it changes
-      -- (falls back to the terminal palette if the file is missing)
       local lualine_opts = {
         options = { component_separators = "", section_separators = "" },
       }

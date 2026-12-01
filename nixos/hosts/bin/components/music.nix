@@ -1,7 +1,7 @@
 { config, lib, pkgs, bin, ... }:
 
 let
-  downloader = bin.go "downloader" ./downloader;
+  downloader = bin.go "downloader" ./music;
   beets = pkgs.writeText "beets.yaml" (builtins.toJSON {
     directory = "/var/lib/navidrome/music";
     library = "/var/lib/navidrome/.beets/library.db";

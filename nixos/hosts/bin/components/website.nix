@@ -1,6 +1,6 @@
 { ... }:
 {
-  environment.etc."website".source = ./sites/website;
+  environment.etc."website".source = ./website;
 
   services.nginx.virtualHosts."1f2t.org" = {
     forceSSL = true;

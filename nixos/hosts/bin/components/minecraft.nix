@@ -314,6 +314,8 @@ in
   };
   users.groups.minecraft = { };
 
+  users.users.nginx.extraGroups = [ "mcpanel" ];
+
   users.users.mcpanel = {
     isSystemUser = true;
     group = "mcpanel";
@@ -385,12 +387,14 @@ in
       path = [ pkgs.systemd ];
       environment.DENO_DIR = "/var/lib/mcpanel/.deno";
       script = ''
-        exec ${pkgs.deno}/bin/deno run --no-prompt --allow-net=127.0.0.1,5.231.118.153,api.modrinth.com,cdn.modrinth.com,piston-meta.mojang.com,piston-data.mojang.com,meta.fabricmc.net,sessionserver.mojang.com --allow-read=${root},/var/lib/mcpanel,/run/minecraft,${page} --allow-write=${root},/var/lib/mcpanel,/run/minecraft --allow-run=systemctl,journalctl ${./minecraft/panel.js} ${page}
+        exec ${pkgs.deno}/bin/deno run --no-prompt --allow-net=5.231.118.153,api.modrinth.com,cdn.modrinth.com,piston-meta.mojang.com,piston-data.mojang.com,meta.fabricmc.net,sessionserver.mojang.com --allow-read=${root},/var/lib/mcpanel,/run/minecraft,/run/mcpanel,${page} --allow-write=${root},/var/lib/mcpanel,/run/minecraft,/run/mcpanel --allow-run=systemctl,journalctl ${./minecraft/panel.js} ${page}
       '';
       serviceConfig = bin.sandbox // {
         User = "mcpanel";
         Group = "mcpanel";
         StateDirectory = "mcpanel";
+        RuntimeDirectory = "mcpanel";
+        RuntimeDirectoryMode = "0750";
         WorkingDirectory = "/var/lib/mcpanel";
         ReadWritePaths = [ root ];
         Restart = "on-failure";
@@ -437,7 +441,7 @@ in
     locations."= /app/manifest.json".alias = "${manifest}";
     locations."/static/".alias = "${page}/";
     locations."/" = {
-      proxyPass = "http://127.0.0.1:4603";
+      proxyPass = "http://unix:/run/mcpanel/panel.sock";
       extraConfig = ''
         proxy_buffering off;
         proxy_request_buffering off;

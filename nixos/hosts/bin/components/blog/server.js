@@ -390,4 +390,5 @@ async function admin(req) {
 }
 
 Deno.serve({ port: Number(Deno.env.get("PORT") ?? 4600), hostname: "127.0.0.1" }, site);
-Deno.serve({ port: Number(Deno.env.get("ADMIN_PORT") ?? 4606), hostname: "127.0.0.1" }, admin);
+const sock = "/run/blog/admin.sock";
+Deno.serve({ path: sock, onListen() { Deno.chmodSync(sock, 0o660); } }, admin);

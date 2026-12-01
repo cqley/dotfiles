@@ -1349,7 +1349,8 @@ async function route(req) {
   return text("no.", 404);
 }
 
-Deno.serve({ port: 4603, hostname: "127.0.0.1" }, async (req) => {
+const sock = "/run/mcpanel/panel.sock";
+Deno.serve({ path: sock, onListen() { Deno.chmodSync(sock, 0o660); } }, async (req) => {
   try {
     const r = await route(req);
     if (new URL(req.url).pathname.startsWith("/api/")) try { r.headers.set("cache-control", "no-store"); } catch {}

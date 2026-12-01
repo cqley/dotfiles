@@ -1,6 +1,4 @@
 {
-  networking.firewall.allowedUDPPorts = [ 51820 ];
-
   networking.wireguard.interfaces.wg0 = {
     ips = [ "10.0.0.2/24" ];
     privateKeyFile = "/var/lib/wireguard/privatekey";

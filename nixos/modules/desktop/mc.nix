@@ -19,7 +19,7 @@
         ConsoleFontSize = 11;
         ConsoleMaxLines = 100000;
         ConsoleOverflowStop = true;
-        DownloadsDir = "/home/cat/Downloads";
+        DownloadsDir = "/home/cat/downloads";
         DownloadsDirWatchRecursive = false;
         EnableFeralGamemode = false;
         EnableMangoHud = false;
