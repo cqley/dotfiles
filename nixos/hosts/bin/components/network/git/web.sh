@@ -281,7 +281,7 @@ go() {
 }
 
 fresh() {
-	etag="\"$1-$(printf '%s %s %s' "$0" "$PATH_INFO" "$QUERY_STRING" | cksum | cut -d ' ' -f 1)\""
+	etag="\"$1-$(printf '%s %s %s %s %s' "$0" "$PATH_INFO" "$QUERY_STRING" "$main" "$heads" | cksum | cut -d ' ' -f 1)\""
 	case $HTTP_IF_NONE_MATCH in *"$etag"*)
 		printf 'Status: 304 Not Modified\nETag: %s\n\n' "$etag"
 		exit 0
@@ -420,8 +420,27 @@ count() {
 	[ "$n" = 1 ] && echo '1 commit' || echo "$n commits"
 }
 
+known() {
+	main=$(g symbolic-ref -q --short HEAD)
+	heads=$(g for-each-ref --format='%(refname:lstrip=2)' refs/heads)
+}
+
+branches() {
+	[ "$(printf '%s\n' "$heads" | wc -l)" -gt 1 ] || return 0
+	printf '%s\n' "$heads" | while IFS= read -r b; do
+		t=
+		[ -n "$path" ] && t=$(g cat-file -t "refs/heads/$b:$path" 2>/dev/null)
+		printf '%s\t%s\n' "$b" "$t"
+	done | P="$path" M="$main" R="$ref" awk -F '\t' "$E"'
+	BEGIN { p = ENVIRON["P"]; m = ENVIRON["M"]; cur = ENVIRON["R"] }
+	{ l = "<a href=\"/" base "/" k "/" e(u($1)) "/" ($2 == "tree" ? e(u(p)) "/" : $2 == "blob" ? e(u(p)) : "") "\"" ($1 == cur ? " class=on" : "") ">" e($1) "</a>"
+	  if ($1 == m) first = l; else rest = rest (rest == "" ? "" : " · ") l }
+	END { print "<p class=branches>" first (first != "" && rest != "" ? " · " : "") rest "</p>" }' base="$o/$r" k="$1"
+}
+
 crumbs() {
 	[ "$tab" = commits ] && k=commits || k=tree
+	branches $k
 	printf '<p class=path%s><a href="/%s/%s/tree/%s/">%s</a>' "$(pin $k)" "$o" "$r" "$(uh "$ref")" "$(h "$ref")"
 	[ -n "$path" ] && printf '%s\n' "$path" | awk "$E"'
 	{ n = split($0, p, "/"); a = base
@@ -479,6 +498,7 @@ tree() {
 	path=${path%/}
 	case /$path/ in *//* | */./* | */../*) [ -z "$path" ] || nf ;; esac
 	t=$(g cat-file -t "$sha:$path" 2>/dev/null) || nf
+	known
 	fresh "$sha"
 	if [ "$t" = tree ]; then
 		case $PATH_INFO in */) ;; *) go "/$o/$r/tree/$(uh "$ref")/$(uh "${path:+$path/}")" ;; esac
@@ -586,12 +606,14 @@ log() {
 	resolve "$1" || nf
 	path=${path%/}
 	case /$path/ in */./* | */../*) nf ;; *//*) [ -z "$path" ] || nf ;; esac
+	known
 	fresh "$sha"
 	if [ -n "$path" ]; then
 		top "history of $path"
 		crumbs " <span class=dim>· history · $(count)</span>"
 	else
 		top commits
+		branches commits
 		printf '<p class=path%s>%s <span class=dim>· %s</span></p>\n' "$(pin commits)" "$(h "$ref")" "$(count)"
 	fi
 	commits 51 "$sha" 50 "$path"

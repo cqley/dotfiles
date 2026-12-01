@@ -70,7 +70,8 @@ a:hover {
 
 header,
 nav,
-.path {
+.path,
+.branches {
   font-style: italic;
 }
 
@@ -84,7 +85,8 @@ nav {
   border-bottom: 1px solid var(--line);
 }
 
-nav a.on {
+nav a.on,
+.branches a.on {
   color: var(--acc);
   text-decoration: underline;
   text-underline-offset: .2em;

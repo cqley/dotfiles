@@ -71,7 +71,7 @@
   ];
 
   services.nscd.enable = false;
-  services.journald.extraConfig = "SystemMaxUse=500M";
+  services.journald.extraConfig = "SystemMaxUse=10G";
   services.syncthing.guiAddress = "/home/cat/.config/syncthing/gui.sock";
   system.nssModules = lib.mkForce [];
 
