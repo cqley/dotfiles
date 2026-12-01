@@ -13,7 +13,7 @@
       ROCKET_ADDRESS = "127.0.0.1";
       ROCKET_PORT = 8222;
       IP_HEADER = "X-Real-IP";
-      SIGNUPS_ALLOWED = true;
+      SIGNUPS_ALLOWED = false;
       INVITATIONS_ALLOWED = false;
       ORG_CREATION_USERS = "none";
       SENDS_ALLOWED = false;
