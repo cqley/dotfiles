@@ -79,6 +79,15 @@ in
 
   environment.systemPackages = [ pkgs.apple-cursor pkgs.adw-gtk3 ];
 
+  home.files.".icons/macOS".source = "${pkgs.apple-cursor}/share/icons/macOS";
+  home.files.".local/share/icons/macOS".source = "${pkgs.apple-cursor}/share/icons/macOS";
+  home.files.".icons/default/index.theme".text = ''
+    [Icon Theme]
+    Name=Default
+    Comment=Default Cursor Theme
+    Inherits=macOS
+  '';
+
   home.files.".config/hypr/.luarc.json".text = builtins.toJSON {
     diagnostics.globals = [ "hl" ];
     workspace.library = [ "${config.programs.hyprland.package}/share/hypr/stubs" ];

@@ -16,6 +16,7 @@
     ../../modules/misc/public.nix
     ../../modules/misc/ariang.nix
     ../../modules/misc/espanso.nix
+    ../../modules/misc/pass.nix
   ];
   
   boot.loader.systemd-boot.enable = true;
