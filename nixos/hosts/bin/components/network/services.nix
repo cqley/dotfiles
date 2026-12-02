@@ -30,6 +30,10 @@ in
             type = types.nullOr types.str;
             default = null;
           };
+          group = mkOption {
+            type = types.str;
+            default = "apps";
+          };
         };
       }));
     };
@@ -104,13 +108,15 @@ in
       };
     };
 
-    network.services = {
+    network.services = lib.mapAttrs (_: s: s // { group = "system"; }) {
       nginx.link = "https://1f2t.org/";
       sshd = { };
       fail2ban = { };
       wireguard.units = [ "wireguard-wg0.service" ];
       syncthing.data.public = "/home/cat/public";
+    } // {
       git = {
+        group = "git";
         units = [ "fcgiwrap-git.socket" "gittrash.timer" ];
         link = "https://git.1f2t.org/";
         data.git = "/var/lib/git";
@@ -188,7 +194,7 @@ in
     };
 
     environment.etc."dash/services.json".text = builtins.toJSON {
-      units = lib.concatLists (lib.mapAttrsToList (_: s: map (unit: { inherit unit; inherit (s) link; port = if s.site == null then null else sites.${s.site}; site = s.site; }) s.units) config.network.services);
+      units = lib.concatLists (lib.mapAttrsToList (_: s: map (unit: { inherit unit; inherit (s) link group; port = if s.site == null then null else sites.${s.site}; site = s.site; }) s.units) config.network.services);
       storage = lib.concatLists (lib.mapAttrsToList (_: s: lib.mapAttrsToList (name: path: { inherit name path; }) s.data) config.network.services);
     };
   };

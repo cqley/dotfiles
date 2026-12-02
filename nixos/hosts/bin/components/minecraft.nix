@@ -432,6 +432,7 @@ in
   network.services.minecraft = {
     units = [ "minecraft-cron.timer" "mcpanel.service" ];
     site = "silly";
+    group = "minecraft";
     data.minecraft = "/var/lib/minecraft";
   };
 

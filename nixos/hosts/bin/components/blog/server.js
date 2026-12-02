@@ -157,7 +157,7 @@ function dashPage(posts, msg = "") {
   return layout(`<main class="wrap dash">
     <p class="bar"><a href="/new">new post</a>${status(msg)}</p>
     ${rows ? `<table><tbody>${rows}</tbody></table>` : `<p class="muted">nothing posted yet.</p>`}
-  </main>`, `<script src="/dashboard.js"></script>`, "dashboard");
+  </main>`, `<script src="/dashboard.js"></script>`);
 }
 
 const tools = [
@@ -177,7 +177,7 @@ function editPage(slug, title, md, msg = "", err = false) {
       </div>
       <p class="bar"><button>${slug ? "save" : "publish"}</button>${slug ? `<a href="/">cancel</a>` : ""}</p>
     </form>
-  </main>`, `<script src="/dashboard.js"></script>`, slug || "new");
+  </main>`, `<script src="/dashboard.js"></script>`);
 }
 
 function sniffImage(b) {

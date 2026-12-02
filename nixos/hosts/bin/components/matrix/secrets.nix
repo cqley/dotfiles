@@ -1,4 +1,4 @@
-{ bin, ... }:
+{ lib, bin, ... }:
 
 let
   dir = "/var/lib/matrixsecrets";
@@ -8,7 +8,7 @@ let
   };
 in
 {
-  network.services = {
+  network.services = lib.mapAttrs (_: s: s // { group = "matrix"; }) {
     tuwunel = {
       link = "https://federationtester.matrix.org/#matrix.1f2t.org";
       data.matrix = "/var/lib/tuwunel";

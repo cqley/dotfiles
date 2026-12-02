@@ -35,7 +35,7 @@ let
   };
 in
 {
-  network.services = lib.mapAttrs (name: podcast: {
+  network.services = lib.mapAttrs (_: s: s // { group = "music"; }) (lib.mapAttrs (name: podcast: {
     units = [ "${name}.timer" ];
     link = "https://www.youtube.com/playlist?list=${podcast.list}";
   }) podcasts // {
@@ -47,7 +47,7 @@ in
       units = [ "downloader.service" "downloader.socket" ];
       site = "downloader";
     };
-  };
+  });
 
   services.navidrome = {
     enable = true;

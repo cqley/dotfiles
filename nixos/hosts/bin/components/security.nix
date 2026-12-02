@@ -14,6 +14,7 @@
     "net.ipv6.conf.default.accept_redirects" = 0;
     "dev.tty.ldisc_autoload" = 0;
     "kernel.kexec_load_disabled" = 1;
+    "kernel.io_uring_disabled" = 2;
   };
 
   services.openssh.settings = {

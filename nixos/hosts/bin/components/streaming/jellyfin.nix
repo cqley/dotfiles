@@ -57,7 +57,10 @@ in
     limit_req_zone $binary_remote_addr zone=jellylogin:1m rate=5r/m;
   '';
 
-  network.services.jellyfin.site = "jellyfin";
+  network.services.jellyfin = {
+    site = "jellyfin";
+    group = "streaming";
+  };
 
   services.nginx.virtualHosts."jellyfin" = site;
 

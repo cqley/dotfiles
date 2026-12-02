@@ -23,6 +23,10 @@ in
     '';
   };
 
+  xdg.mime.defaultApplications = lib.genAttrs (map (t: "image/${t}") [
+    "avif" "bmp" "gif" "heif" "jpeg" "jpg" "jxl" "pjpeg" "png" "qoi" "svg+xml" "tiff" "tiff-fx" "webp" "x-bmp" "x-farbfeld" "x-png"
+  ]) (_: "imv.desktop");
+
   environment.etc."xdg/kitty/kitty.conf".text = ''
     include ~/.colors/kitty.conf
 

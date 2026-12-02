@@ -24,6 +24,7 @@
 .chip.bad{border-color:var(--err);color:var(--err);}
 .chip.bad .dot{background:var(--err);}
 .chip .name{flex:1;}
+.chips .group{display:flex;flex-direction:column;gap:.6rem;min-width:0;}
 a.chip{color:inherit;cursor:pointer;}
 a.chip:hover,a.chip:focus-visible{border-color:var(--acc);color:var(--acc);}
 a.chip.bad:hover,a.chip.bad:focus-visible{color:var(--err);}
@@ -186,7 +187,11 @@ function renderStatus(s){
   const st=document.getElementById('services');
   st.innerHTML='';
   badServices=0;
-  s.services.forEach(x=>{
+  const group=n=>n.startsWith('minecraft@')?'minecraft':(meta&&meta[n]?meta[n].group:'apps');
+  let last=null,col;
+  s.services.sort((a,b)=>group(a.name).localeCompare(group(b.name))||a.name.localeCompare(b.name)).forEach(x=>{
+    if(group(x.name)!==last){col=document.createElement('div');col.className='group';st.appendChild(col);}
+    last=group(x.name);
     const bad = x.active!=='active' || x.failed==='failed' || x.errors>0;
     if(bad) badServices++;
     const href=link(x.name);
@@ -195,7 +200,7 @@ function renderStatus(s){
     chip.className='chip '+(bad?'bad':'ok')+(href?' link':'');
     chip.innerHTML='<span class="dot"></span><span class="name">'+x.name+'</span>'+
       (x.errors>0?('<span class="err-count">'+x.errors+' err</span>'):'');
-    st.appendChild(chip);
+    col.appendChild(chip);
   });
 
   const dk=document.getElementById('disk');
@@ -219,7 +224,7 @@ function renderStorage(d){
   sc.innerHTML='';
   const total=d.components.reduce((a,x)=>a+x.bytes,0);
   const max=Math.max(1,...d.components.map(x=>x.bytes));
-  d.components.forEach(x=>{
+  d.components.sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>{
     const pct=Math.round(x.bytes/max*100);
     const row=document.createElement('div');
     row.className='storage-row';

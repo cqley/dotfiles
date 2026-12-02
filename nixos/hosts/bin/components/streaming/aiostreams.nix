@@ -6,6 +6,7 @@ in
 {
   network.services.aiostreams = {
     site = "aiostreams";
+    group = "streaming";
     data.aiostreams = "/var/lib/aiostreams";
   };
 
