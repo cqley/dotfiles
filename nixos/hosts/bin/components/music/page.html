@@ -7,131 +7,184 @@
   <link rel="stylesheet" href="/assets/style.css">
   <script src="/assets/theme.js"></script>
   <style>
+    [hidden]{display:none !important;}
     .row{display:flex;flex-wrap:wrap;gap:.5rem;}
     .row select{flex:1;min-width:0;}
     .row button{align-self:stretch;}
     #url{width:100%;min-width:0;}
-    #out{color:var(--dim);border:1px solid var(--line);padding:.5rem;max-height:400px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;display:none;font-size:.85em;margin-top:1.5rem;}
+    #msg{margin:-1.2rem 0 1.5rem;}
+    .job{padding:.6rem 0;border-bottom:1px solid var(--line);}
+    .job:last-child{border-bottom:none;}
+    .top{display:flex;gap:.8rem;align-items:baseline;}
+    .top .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .top button,.top a{border:none;padding:0;font-size:.85em;background:none;}
+    .top a{color:var(--acc);}
+    .bar{height:2px;background:var(--line);margin:.4rem 0 .2rem;}
+    .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s;}
+    .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    details{font-size:.85em;color:var(--dim);margin-top:.3rem;}
+    details pre{border:1px solid var(--line);padding:.5rem;max-height:300px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;margin:.3rem 0 0;}
+    #clear{margin-top:1rem;font-size:.85em;}
   </style>
 </head>
 <body>
   <main class="wrap">
     <a class="up" href="https://music.1f2t.org/">../</a>
     <h1 style="margin-top:1.5rem">music</h1>
-    <div id="app">
-      <p class="muted">downloader &lt;3</p>
-      <h2>fetch</h2>
-      <form id="f">
-        <input type="url" id="url" placeholder="link" required autocomplete="off">
-        <div class="row">
-          <select id="type">
-            <option value="song">song</option>
-            <option value="playlist">playlist</option>
-          </select>
-          <select id="dest">
-            <option value="server">server</option>
-            <option value="device">device</option>
-          </select>
-          <button type="submit" id="btn">download</button>
-        </div>
-      </form>
-      <div id="status" class="status">ready</div>
-      <pre id="out"></pre>
-    </div>
+    <p class="muted">downloader &lt;3</p>
+    <h2>fetch</h2>
+    <form id="f">
+      <input type="url" id="url" placeholder="link" required autocomplete="off">
+      <div class="row">
+        <select id="type">
+          <option value="song">song</option>
+          <option value="playlist">playlist</option>
+        </select>
+        <select id="dest">
+          <option value="server">server</option>
+          <option value="device">device</option>
+        </select>
+        <button type="submit">add</button>
+      </div>
+    </form>
+    <p id="msg" class="status" hidden></p>
+    <h2>queue</h2>
+    <div id="q"><p class="dim" id="empty">empty</p></div>
+    <button id="clear" hidden>clear</button>
   </main>
   <script>
     const store = {
-      get(k) { try { return localStorage.getItem(k) || ""; } catch { return ""; } },
-      set(k, v) { try { localStorage.setItem(k, v); } catch {} },
-      del(k) { try { localStorage.removeItem(k); } catch {} },
+      get(k) { try { return sessionStorage.getItem(k) || localStorage.getItem(k) || ""; } catch { return ""; } },
+      set(k, v, s) { try { (s ? sessionStorage : localStorage).setItem(k, v); } catch {} },
     };
-    const f = document.getElementById("f");
-    const urlInput = document.getElementById("url");
-    const typeSelect = document.getElementById("type");
-    const destSelect = document.getElementById("dest");
-    const btn = document.getElementById("btn");
-    const out = document.getElementById("out");
-    const status = document.getElementById("status");
+    const $ = (id) => document.getElementById(id);
+    const url = $("url"), type = $("type"), dest = $("dest"), msg = $("msg"), q = $("q");
+    const rows = new Map();
+    const mine = new Set(store.get("downloadermine").split(" ").filter(Boolean));
+    let timer;
 
-    destSelect.value = store.get("downloaderdest") || "server";
-    destSelect.onchange = () => store.set("downloaderdest", destSelect.value);
+    dest.value = store.get("downloaderdest") || "server";
+    dest.onchange = () => store.set("downloaderdest", dest.value);
 
-    urlInput.addEventListener("input", (e) => {
-      const val = e.target.value;
-      if (val.includes("playlist") || val.includes("&list=") || val.includes("/album/") || val.includes("/sets/")) {
-        typeSelect.value = "playlist";
-      }
+    url.addEventListener("input", () => {
+      const v = url.value;
+      type.value = /playlist|[?&]list=|\/album\/|\/sets\//.test(v) ? "playlist" : "song";
     });
 
-    function filename(res) {
-      const cd = res.headers.get("content-disposition") || "";
-      const star = cd.match(/filename\*=UTF-8''([^;]+)/);
-      if (star) return decodeURIComponent(star[1]);
-      const plain = cd.match(/filename="([^"]+)"/);
-      return plain ? plain[1] : "music";
+    function say(text, cls) {
+      msg.textContent = text;
+      msg.className = "status " + (cls || "");
+      msg.hidden = !text;
     }
 
-    function setBusy(busy) {
-      btn.disabled = busy;
-      urlInput.disabled = busy;
-      typeSelect.disabled = busy;
-      destSelect.disabled = busy;
+    async function post(path, body) {
+      return fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : "" });
     }
 
-    f.onsubmit = async (e) => {
+    $("f").onsubmit = async (e) => {
       e.preventDefault();
-      setBusy(true);
-      out.style.display = "none";
-      out.textContent = "";
-      status.textContent = "processing...";
-      status.className = "status";
-
       try {
-        const res = await fetch("dl", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ url: urlInput.value, type: typeSelect.value, dest: destSelect.value }),
-        });
-        if (res.ok && res.headers.get("content-disposition")) {
-          status.textContent = "saving...";
-          const blob = await res.blob();
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = filename(res);
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-          status.textContent = "saved to your device";
-          status.className = "status ok";
-          urlInput.value = "";
-          return;
-        }
+        const res = await post("dl", { url: url.value, type: type.value, dest: dest.value });
         const text = await res.text();
-        out.style.display = "block";
-        out.textContent = text;
-        if (res.ok && text.startsWith("success")) {
-          status.textContent = "download complete";
-          status.className = "status ok";
-          urlInput.value = "";
-        } else {
-          status.textContent = "process failed";
-          status.className = "status err";
+        if (!res.ok) return say(text, "err");
+        if (dest.value === "device") {
+          mine.add(text);
+          store.set("downloadermine", [...mine].join(" "), true);
         }
+        say("");
+        url.value = "";
+        type.value = "song";
+        load();
       } catch (err) {
-        out.style.display = "block";
-        out.textContent = err;
-        status.textContent = "network error";
-        status.className = "status err";
-      } finally {
-        setBusy(false);
-        urlInput.focus();
+        say("network error", "err");
       }
+      url.focus();
     };
 
-    urlInput.focus();
+    $("clear").onclick = async () => { await post("clear"); load(); };
+
+    function save(id) {
+      const a = document.createElement("a");
+      a.href = "file/" + id;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function row(j) {
+      let r = rows.get(j.id);
+      if (!r) {
+        r = document.createElement("div");
+        r.className = "job";
+        r.innerHTML = '<div class="top"><span class="t"></span><span class="s status"></span><button class="del" hidden>cancel</button><a hidden>save</a></div><div class="bar" hidden><i></i></div><div class="sub status"></div><details hidden><summary>log</summary><pre></pre></details>';
+        r.querySelector("button").onclick = async () => { await post("cancel/" + j.id); load(); };
+        r.querySelector("a").href = "file/" + j.id;
+        rows.set(j.id, r);
+      }
+      const [t, s] = r.querySelectorAll(".top span");
+      const sub = r.querySelector(".sub"), bar = r.querySelector(".bar"), log = r.querySelector("details");
+      t.textContent = j.title;
+      t.title = j.url;
+      let state = j.state, cls = "", note = "";
+      const counts = [];
+      if (j.added.length) counts.push(j.added.length + " saved");
+      if (j.dups.length) counts.push(j.dups.length + " already in library");
+      if (j.state === "downloading") {
+        state = j.items > 1 ? j.item + " / " + j.items : j.pct >= 100 ? "converting" : Math.floor(j.pct) + "%";
+        note = [j.items > 1 ? j.now : "", ...counts].filter(Boolean).join(" · ");
+        bar.querySelector("i").style.width = ((j.item - 1 + j.pct / 100) / Math.max(1, j.items) * 100) + "%";
+      } else if (j.state === "tagging") {
+        note = counts.join(" · ");
+      } else if (j.state === "done") {
+        cls = "ok";
+        if (j.dest === "device") state = "ready";
+        else if (!j.added.length) { state = "already in library"; cls = ""; }
+        else state = "saved";
+        if (j.kind === "playlist") note = counts.join(" · ");
+      } else if (j.state === "cancelled") {
+        note = counts.join(" · ");
+      } else if (j.state === "failed") {
+        cls = "err";
+      }
+      s.textContent = state;
+      s.className = "s status " + cls;
+      sub.textContent = note;
+      sub.hidden = !note;
+      bar.hidden = j.state !== "downloading";
+      r.querySelector("button").hidden = !(j.state === "queued" || j.state === "downloading");
+      r.querySelector("a").hidden = !(j.state === "done" && j.file);
+      log.hidden = !j.log;
+      if (j.log && log.querySelector("pre").textContent !== j.log) log.querySelector("pre").textContent = j.log;
+      if (j.state === "done" && j.file && mine.has(String(j.id))) {
+        mine.delete(String(j.id));
+        store.set("downloadermine", [...mine].join(" "), true);
+        save(j.id);
+      }
+      return r;
+    }
+
+    async function load() {
+      clearTimeout(timer);
+      let busy = false;
+      try {
+        const jobs = await (await fetch("jobs", { cache: "no-store" })).json();
+        const seen = new Set();
+        jobs.forEach((j) => {
+          seen.add(j.id);
+          q.appendChild(row(j));
+          if (j.state === "queued" || j.state === "downloading" || j.state === "tagging") busy = true;
+        });
+        for (const [id, r] of rows) if (!seen.has(id)) { r.remove(); rows.delete(id); }
+        $("empty").hidden = jobs.length > 0;
+        $("clear").hidden = !jobs.some((j) => !(j.state === "queued" || j.state === "downloading" || j.state === "tagging"));
+      } catch {}
+      timer = setTimeout(load, busy ? 1000 : 5000);
+    }
+
+    load();
+    url.focus();
     addEventListener("keydown", (e) => {
-      if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.target.closest("input, select")) { e.preventDefault(); urlInput.focus(); }
+      if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.target.closest("input, select")) { e.preventDefault(); url.focus(); }
       if (e.key === "Escape") document.activeElement.blur();
     });
   </script>

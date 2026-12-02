@@ -7,7 +7,7 @@ let
     library = "/var/lib/navidrome/.beets/library.db";
     plugins = "musicbrainz lyrics replaygain";
     ui.color = false;
-    import = { move = true; quiet_fallback = "asis"; };
+    import = { move = true; quiet_fallback = "asis"; duplicate_action = "skip"; };
     paths.singleton = "\$artist/\$title";
     lyrics = { auto = true; sources = "lrclib"; synced = true; };
     replaygain = { auto = true; backend = "ffmpeg"; };
@@ -17,7 +17,12 @@ let
     exec ${pkgs.beets}/bin/beet -c ${beets} "$@"
   '';
   tag = pkgs.writeShellScriptBin "tag" ''
-    ${beet}/bin/beet import -q -s "$1"
+    log=$(${pkgs.coreutils}/bin/mktemp)
+    ${beet}/bin/beet import -q -s -l "$log" "$1"
+    ${pkgs.gnused}/bin/sed -n 's/^duplicate-[a-z]* //p' "$log" | while IFS= read -r f; do
+      ${pkgs.coreutils}/bin/rm -f -- "$f" && printf 'already in library: %s\n' "''${f##*/}"
+    done
+    ${pkgs.coreutils}/bin/rm -f "$log"
     ${beet}/bin/beet write
     ${pkgs.findutils}/bin/find "$1" -type f -name '*.mp3' -exec ${pkgs.coreutils}/bin/mv -n -t /var/lib/navidrome/music {} +
     ${pkgs.coreutils}/bin/rm -rf "$1"
@@ -44,7 +49,7 @@ in
       data.music = "/var/lib/navidrome";
     };
     downloader = {
-      units = [ "downloader.service" "downloader.socket" ];
+      units = [ "downloader.socket" ];
       site = "downloader";
     };
   });
@@ -136,8 +141,6 @@ in
     locations."/" = {
       proxyPass = "http://unix:/run/downloader.sock";
       extraConfig = ''
-        proxy_read_timeout 1800s;
-        proxy_send_timeout 1800s;
         proxy_buffering off;
       '';
     };
