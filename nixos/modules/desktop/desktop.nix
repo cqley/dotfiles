@@ -18,7 +18,7 @@ in
     '';
     loginShellInit = ''
       if test -z "$DISPLAY" -a (tty) = /dev/tty1
-          exec start-hyprland
+          exec session
       end
     '';
   };
@@ -81,7 +81,23 @@ in
     QT_CURSOR_SIZE = "20";
   };
 
-  environment.systemPackages = [ pkgs.apple-cursor pkgs.adw-gtk3 ];
+  environment.systemPackages = [
+    pkgs.adw-gtk3
+    pkgs.apple-cursor
+    (pkgs.writeShellScriptBin "session" ''
+      f=~/.local/state/session
+      if [ -z "$1" ]; then
+        s=$(cat "$f" 2>/dev/null)
+        [ -n "$WAYLAND_DISPLAY" ] && { echo "''${s:-default}"; exit; }
+        command -v "hyprland-$s" >/dev/null && exec "hyprland-$s"
+        exec start-hyprland
+      fi
+      [ "$1" = default ] || command -v "hyprland-$1" >/dev/null || { echo "no session $1" >&2; exit 1; }
+      mkdir -p ~/.local/state
+      echo "$1" > "$f"
+      hyprctl dispatch 'hl.dsp.exit()'
+    '')
+  ];
 
   home.files.".icons/macOS".source = "${pkgs.apple-cursor}/share/icons/macOS";
   home.files.".local/share/icons/macOS".source = "${pkgs.apple-cursor}/share/icons/macOS";

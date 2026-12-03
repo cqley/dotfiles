@@ -5,6 +5,7 @@
     ./hardware-configuration.nix
     ./components/wireguard.nix
     ./components/wm.nix
+    ./components/retro.nix
     ../../modules/common/core.nix
     ../../modules/common/names.nix
     ../../modules/desktop/mesh.nix

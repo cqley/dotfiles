@@ -1,0 +1,199 @@
+--- a/ImgBorder.cpp
++++ b/ImgBorder.cpp
+@@ -63,7 +63,8 @@
+ void CImgBorder::updateWindow(PHLWINDOW pWindow) { damageEntire(); }
+ 
+ void CImgBorder::damageEntire() {
+-  g_pHyprRenderer->damageBox(getGlobalBoundingBox());
++  g_pHyprRenderer->damageBox(
++      getGlobalBoundingBox().translate(m_pWindow->m_floatingOffset));
+ }
+ 
+ eDecorationLayer CImgBorder::getDecorationLayer() {
+@@ -98,130 +99,69 @@
+ void CImgBorder::drawPass(PHLMONITOR pMonitor, const float &a) {
+   auto box = getGlobalBoundingBox()
+                  .translate(m_pWindow->m_floatingOffset - pMonitor->m_position)
+-                 .scale(pMonitor->m_scale);
++                 .scale(pMonitor->m_scale)
++                 .round();
+ 
+-  // For debugging
+-  // g_pHyprOpenGL->renderRect(box, CHyprColor{1.0, 0.0, 0.0, 0.5});
+-  // return;
+-
+-  // Render the textures
+-  // ------------
++  if (box.width < 1 || box.height < 1)
++    return;
+ 
+   const auto scale = m_scale * pMonitor->m_scale;
+ 
+-  const auto BORDER_LEFT = (float)m_sizes[0] * scale;
+-  const auto BORDER_RIGHT = (float)m_sizes[1] * scale;
+-  const auto BORDER_TOP = (float)m_sizes[2] * scale;
+-  const auto BORDER_BOTTOM = (float)m_sizes[3] * scale;
+-
+-  const auto HEIGHT_MID = box.height - BORDER_TOP - BORDER_BOTTOM;
+-  const auto WIDTH_MID = box.width - BORDER_LEFT - BORDER_RIGHT;
++  const double SL = std::round(m_sizes[0] * scale);
++  const double SR = std::round(m_sizes[1] * scale);
++  const double ST = std::round(m_sizes[2] * scale);
++  const double SB = std::round(m_sizes[3] * scale);
++
++  if (SL < 1 || SR < 1 || ST < 1 || SB < 1)
++    return;
++
++  const double L = std::min(SL, std::floor(box.width / 2.));
++  const double R = std::min(SR, box.width - L);
++  const double T = std::min(ST, std::floor(box.height / 2.));
++  const double B = std::min(SB, box.height - T);
+ 
+-  // Save previous values
++  const double WIDTH_MID = box.width - L - R;
++  const double HEIGHT_MID = box.height - T - B;
+ 
+   const auto wasUsingNearestNeighbour =
+       g_pHyprRenderer->m_renderData.useNearestNeighbor;
+-  const auto prevUVTL = g_pHyprRenderer->m_renderData.primarySurfaceUVTopLeft;
+-  const auto prevUVBR =
+-      g_pHyprRenderer->m_renderData.primarySurfaceUVBottomRight;
+-
+   g_pHyprRenderer->m_renderData.useNearestNeighbor = !m_shouldSmooth;
+ 
+-  // Corners
+-
+-  if (m_tex_tl != nullptr) {
+-    const CBox box_tl = {box.pos(), {BORDER_LEFT, BORDER_TOP}};
+-    g_pHyprOpenGL->renderTexture(m_tex_tl, box_tl,
+-                                 {.blur = shouldBlur(), .a = a});
+-  }
+-
+-  if (m_tex_tr != nullptr) {
+-    const CBox box_tr = {{box.x + box.width - BORDER_RIGHT, box.y},
+-                         {BORDER_RIGHT, BORDER_TOP}};
+-    g_pHyprOpenGL->renderTexture(m_tex_tr, box_tr,
+-                                 {.blur = shouldBlur(), .a = a});
+-  }
+-
+-  if (m_tex_br != nullptr) {
+-    const CBox box_br = {
+-        {box.x + box.width - BORDER_RIGHT, box.y + box.height - BORDER_BOTTOM},
+-        {BORDER_RIGHT, BORDER_BOTTOM}};
+-    g_pHyprOpenGL->renderTexture(m_tex_br, box_br,
+-                                 {.blur = shouldBlur(), .a = a});
+-  }
+-
+-  if (m_tex_bl != nullptr) {
+-    const CBox box_bl = {{box.x, box.y + box.height - BORDER_BOTTOM},
+-                         {BORDER_LEFT, BORDER_BOTTOM}};
+-    g_pHyprOpenGL->renderTexture(m_tex_bl, box_bl,
+-                                 {.blur = shouldBlur(), .a = a});
+-  }
+-
+-  // Edges
+-
+-  g_pHyprRenderer->m_renderData.primarySurfaceUVTopLeft = {0, 0};
+-
+-  g_pHyprRenderer->m_renderData.primarySurfaceUVBottomRight = {1., 1.};
+-  if (m_tex_t != nullptr && m_tex_t->m_size.x != 0 && scale != 0) {
+-    g_pHyprRenderer->m_renderData.primarySurfaceUVBottomRight.x =
+-        WIDTH_MID / (m_tex_t->m_size.x * scale);
+-  }
+-
+-  if (m_tex_t != nullptr) {
+-    const CBox box_t = {{box.x + BORDER_LEFT, box.y}, {WIDTH_MID, BORDER_TOP}};
+-    g_pHyprOpenGL->renderTexture(m_tex_t, box_t,
+-                                 {.blur = shouldBlur(),
+-                                  .a = a,
+-                                  .allowCustomUV = true,
+-                                  .wrapX = GL_REPEAT,
+-                                  .wrapY = GL_REPEAT});
+-  }
+-
+-  if (m_tex_b != nullptr) {
+-    const CBox box_b = {
+-        {box.x + BORDER_LEFT, box.y + box.height - BORDER_BOTTOM},
+-        {WIDTH_MID, BORDER_BOTTOM}};
+-    g_pHyprOpenGL->renderTexture(m_tex_b, box_b,
++  auto piece = [&](const SP<ITexture> &tex, const CBox &dst, Vector2D uv0,
++                   Vector2D uv1) {
++    if (tex == nullptr || dst.width < 1 || dst.height < 1)
++      return;
++    g_pHyprOpenGL->renderTexture(tex, dst,
+                                  {.blur = shouldBlur(),
+                                   .a = a,
+                                   .allowCustomUV = true,
+                                   .wrapX = GL_REPEAT,
+-                                  .wrapY = GL_REPEAT});
+-  }
+-
+-  g_pHyprRenderer->m_renderData.primarySurfaceUVBottomRight = {1., 1.};
+-  if (m_tex_l != nullptr && m_tex_l->m_size.y != 0 && scale != 0) {
+-    g_pHyprRenderer->m_renderData.primarySurfaceUVBottomRight.y =
+-        HEIGHT_MID / (m_tex_l->m_size.y * scale);
++                                  .wrapY = GL_REPEAT,
++                                  .primarySurfaceUVTopLeft = uv0,
++                                  .primarySurfaceUVBottomRight = uv1});
++  };
++
++  const double XR = box.x + box.width - R;
++  const double YB = box.y + box.height - B;
++
++  piece(m_tex_tl, {box.x, box.y, L, T}, {0., 0.}, {L / SL, T / ST});
++  piece(m_tex_tr, {XR, box.y, R, T}, {1. - R / SR, 0.}, {1., T / ST});
++  piece(m_tex_br, {XR, YB, R, B}, {1. - R / SR, 1. - B / SB}, {1., 1.});
++  piece(m_tex_bl, {box.x, YB, L, B}, {0., 1. - B / SB}, {L / SL, 1.});
++
++  if (m_tex_t != nullptr && m_tex_t->m_size.x > 0) {
++    const double u = WIDTH_MID / (m_tex_t->m_size.x * scale);
++    piece(m_tex_t, {box.x + L, box.y, WIDTH_MID, T}, {0., 0.}, {u, T / ST});
++    piece(m_tex_b, {box.x + L, YB, WIDTH_MID, B}, {0., 1. - B / SB}, {u, 1.});
++  }
++
++  if (m_tex_l != nullptr && m_tex_l->m_size.y > 0) {
++    const double v = HEIGHT_MID / (m_tex_l->m_size.y * scale);
++    piece(m_tex_l, {box.x, box.y + T, L, HEIGHT_MID}, {0., 0.}, {L / SL, v});
++    piece(m_tex_r, {XR, box.y + T, R, HEIGHT_MID}, {1. - R / SR, 0.}, {1., v});
+   }
+ 
+-  if (m_tex_l != nullptr) {
+-    const CBox box_l = {{box.x, box.y + BORDER_TOP}, {BORDER_LEFT, HEIGHT_MID}};
+-    g_pHyprOpenGL->renderTexture(m_tex_l, box_l,
+-                                 {.blur = shouldBlur(),
+-                                  .a = a,
+-                                  .allowCustomUV = true,
+-                                  .wrapX = GL_REPEAT,
+-                                  .wrapY = GL_REPEAT});
+-  }
+-
+-  if (m_tex_r != nullptr) {
+-    const CBox box_r = {{box.x + box.width - BORDER_RIGHT, box.y + BORDER_TOP},
+-                        {BORDER_RIGHT, HEIGHT_MID}};
+-    g_pHyprOpenGL->renderTexture(m_tex_r, box_r,
+-                                 {.blur = shouldBlur(),
+-                                  .a = a,
+-                                  .allowCustomUV = true,
+-                                  .wrapX = GL_REPEAT,
+-                                  .wrapY = GL_REPEAT});
+-  }
+-
+-  // Restore previous values
+-
+   g_pHyprRenderer->m_renderData.useNearestNeighbor = wasUsingNearestNeighbour;
+-
+-  g_pHyprRenderer->m_renderData.primarySurfaceUVTopLeft = prevUVTL;
+-  g_pHyprRenderer->m_renderData.primarySurfaceUVBottomRight = prevUVBR;
+ }
+ 
+ static bool parseInts(Config::STRING str, int outArr[4]) {
+--- a/main.cpp
++++ b/main.cpp
+@@ -65,6 +65,7 @@
+ static void onConfigReloaded() {
+   for (auto &b : g_pGlobalState->borders) {
+     b->updateConfig();
++    b->damageEntire();
+   }
+ }
+ 
