@@ -87,7 +87,11 @@
     enable = true;
     keyboards.default = {
       ids = [ "3554:fa09" ];
-      settings.main.capslock = "home";
+      settings.main = {
+        capslock = "home";
+        rightcontrol = "rightcontrol";
+        rightshift = "rightshift";
+      };
     };
   };
 
