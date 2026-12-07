@@ -3,11 +3,11 @@
 {
   services.coturn = {
     enable = true;
-    realm = "matrix.1f2t.org";
+    realm = "1f2t.org";
     use-auth-secret = true;
     static-auth-secret-file = "/run/credentials/coturn.service/turn";
-    cert = "/var/lib/acme/matrix.1f2t.org/fullchain.pem";
-    pkey = "/var/lib/acme/matrix.1f2t.org/key.pem";
+    cert = "/var/lib/acme/1f2t.org/fullchain.pem";
+    pkey = "/var/lib/acme/1f2t.org/key.pem";
     no-cli = true;
     extraConfig = ''
       no-multicast-peers
@@ -21,7 +21,7 @@
       denied-peer-ip=192.168.0.0-192.168.255.255
       denied-peer-ip=198.18.0.0-198.19.255.255
       denied-peer-ip=5.231.118.153
-      denied-peer-ip=2a14:7c0:1002:1307::-2a14:7c0:1002:1307:ffff:ffff:ffff:ffff
+      denied-peer-ip=2a14:7c0:1002:12da::-2a14:7c0:1002:12da:ffff:ffff:ffff:ffff
       denied-peer-ip=::1
       denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
       denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
@@ -32,7 +32,7 @@
 
   users.users.turnserver.extraGroups = [ "nginx" ];
 
-  security.acme.certs."matrix.1f2t.org".reloadServices = [ "coturn.service" ];
+  security.acme.certs."1f2t.org".reloadServices = [ "coturn.service" ];
 
   networking.firewall.allowedTCPPorts = [ 3478 5349 ];
   networking.firewall.allowedUDPPorts = [ 3478 5349 ];

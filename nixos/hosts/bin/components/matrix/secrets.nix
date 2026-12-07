@@ -10,8 +10,8 @@ in
 {
   network.services = lib.mapAttrs (_: s: s // { group = "matrix"; }) {
     tuwunel = {
-      link = "https://federationtester.matrix.org/#matrix.1f2t.org";
-      data.matrix = "/var/lib/tuwunel";
+      link = "https://federationtester.matrix.org/#1f2t.org";
+      data.matrix = "/var/lib/matrix";
     };
     livekit = { };
     lk-jwt-service = { };

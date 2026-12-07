@@ -94,6 +94,7 @@ let
         [ -n "$a" ] && [ "$a" != "$(cat "$auto")" ] || exit 0
         main "$a"
         echo "$a" > "$auto"
+        reload
         ;;
       main)
         main "$2"
@@ -116,10 +117,10 @@ let
 
   imgborders = pkgs.hyprlandPlugins.mkHyprlandPlugin {
     pluginName = "imgborders";
-    version = "0.55";
+    version = "0.57";
     src = pkgs.fetchzip {
-      url = "https://codeberg.org/zacoons/imgborders/archive/a20b4d36d01f82823ba3749db95c91743d26f656.tar.gz";
-      sha256 = "0294pkpx4svrszil3w9ijy2hmwviizaccdcy63jmzsn63rly4wvv";
+      url = "https://codeberg.org/zacoons/imgborders/archive/a4cc5c7f15c98762611e80f4feb8f2e63fed44e2.tar.gz";
+      sha256 = "1gwyhgdah7rlfq07amk4hrnzp44x70p1yqx032qk2yvbny145qg8";
     };
     patches = [ ./retro/imgborders.patch ];
     nativeBuildInputs = [ pkgs.cmake pkgs.pkg-config ];
@@ -210,7 +211,20 @@ in
 
     local state = (os.getenv("XDG_STATE_HOME") or ((os.getenv("HOME") or "") .. "/.local/state")) .. "/retro"
     local c = { ${pkgs.lib.concatMapStringsSep ", " (r: "${r} = \"${colors.${r}}\"") roles} }
-    os.execute("${palette}/bin/palette sync")
+    local function slurp(path)
+        local f = io.open(path)
+        if not f then return nil end
+        local s = f:read("*a")
+        f:close()
+        return s
+    end
+    local auto = slurp(state .. "/auto")
+    if auto then
+        local accent = ("\n" .. (slurp((os.getenv("HOME") or "") .. "/.colors/colors.lua") or "")):match('\n%s*accent = "#(%x%x%x%x%x%x)"')
+        if accent and accent:lower() ~= auto:match("%x+") then
+            os.execute("${palette}/bin/palette sync > /dev/null 2>&1 &")
+        end
+    end
     local file = io.open(state .. "/palette")
     if file then
         for role, hex in file:read("*a"):gmatch("(%a+) (%x+)") do
@@ -230,10 +244,8 @@ in
 
     hl.config({
         misc = { disable_autoreload = true },
-        general = {
-            border_size = 0,
-        },
         plugin = {
+            borders_plus_plus = { add_borders = 0 },
             hyprbars = {
                 bar_height = 22,
                 bar_color = "rgb(" .. c.light .. ")",
@@ -250,10 +262,9 @@ in
                 bar_precedence_over_border = false,
             },
             imgborders = {
-                enabled = true,
                 image = border,
-                sizes = "30,30,30,30",
-                insets = "24,24,24,24",
+                sizes = 30,
+                insets = 24,
                 scale = 1.0,
                 smooth = false,
                 blur = false,

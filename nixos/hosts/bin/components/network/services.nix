@@ -67,7 +67,7 @@ in
         SystemCallArchitectures = "native";
       };
 
-      outside = [ "localhost" "link-local" "multicast" "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" "100.64.0.0/10" "fc00::/7" "5.231.118.153" "2a14:7c0:1002:1307::/64" ];
+      outside = [ "localhost" "link-local" "multicast" "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" "100.64.0.0/10" "fc00::/7" "5.231.118.153" "2a14:7c0:1002:12da::/64" ];
 
       socket = streams: {
         wantedBy = [ "sockets.target" ];

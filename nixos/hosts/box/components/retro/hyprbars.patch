@@ -1,5 +1,6 @@
---- a/hyprbars/barDeco.cpp
-+++ b/hyprbars/barDeco.cpp
+diff -ruN a/hyprbars/barDeco.cpp b/hyprbars/barDeco.cpp
+--- a/hyprbars/barDeco.cpp	2026-12-05 05:46:34.010729269 +0100
++++ b/hyprbars/barDeco.cpp	2026-12-05 05:46:34.012807820 +0100
 @@ -1,5 +1,8 @@
  #include "barDeco.hpp"
  
@@ -8,8 +9,8 @@
 +
  #include <hyprland/src/Compositor.hpp>
  #include <hyprland/src/desktop/state/FocusState.hpp>
- #include <hyprland/src/desktop/view/Window.hpp>
-@@ -25,6 +28,41 @@
+ #include <hyprland/src/desktop/state/WindowState.hpp>
+@@ -32,6 +35,41 @@
  
  using namespace Render::GL;
  
@@ -49,9 +50,9 @@
 +}
 +
  static CHyprColor configColor(Config::INTEGER color) {
-     return CHyprColor{static_cast<uint64_t>(color)};
+     return CHyprColor{sc<uint64_t>(color)};
  }
-@@ -145,8 +183,7 @@
+@@ -153,8 +191,7 @@
  
  void CHyprBar::onMouseMove(Vector2D coords) {
      // ensure proper redraws of button icons on hover when using hardware cursors
@@ -59,18 +60,18 @@
 -        damageOnButtonHover();
 +    damageOnButtonHover();
  
-     if (!m_bDragPending || m_bTouchEv || !validMapped(m_pWindow) || m_touchId != 0)
-         return;
-@@ -300,7 +337,7 @@
+     // buttons_on_hover: the buttons only exist while the cursor is over the bar,
+     // so the whole bar has to be redrawn as the cursor crosses its edge.
+@@ -327,7 +364,7 @@
      const auto scaledButtonsSize = buttonSizes * scale;
      const auto scaledBarPadding  = BARPADDING * scale;
      const int  paddingTotal      = scaledBarPadding * 2 + scaledButtonsSize + (ALIGN != "left" ? scaledButtonsSize : 0);
--    const int  maxWidth          = std::clamp(static_cast<int>(bufferSize.x - paddingTotal), 0, INT_MAX);
+-    const int  maxWidth          = std::clamp(sc<int>(bufferSize.x - paddingTotal), 0, INT_MAX);
 +    const int  maxWidth          = std::clamp(static_cast<int>(bufferSize.x - paddingTotal - 13 * scale), 0, INT_MAX);
  
      if (m_szLastTitle.empty() || maxWidth < 1) {
          m_pTextTex = nullptr;
-@@ -353,11 +390,32 @@
+@@ -383,11 +420,34 @@
  
          color.a *= a;
  
@@ -78,7 +79,7 @@
 -                          scaledButtonSize};
 -        buttonBox.round();
 -
--        g_pHyprOpenGL->renderRect(buttonBox, color, {.round = static_cast<int>(std::round(scaledButtonSize / 2.0)), .roundingPower = 2.F});
+-        g_pHyprOpenGL->renderRect(ctx, buttonBox, color, {.round = sc<int>(std::round(scaledButtonSize / 2.0)), .roundingPower = 2.F});
 +        const double bx = std::round(barBox->x + (BUTTONSRIGHT ? barBox->w - offset - scaledButtonSize : offset));
 +        const double by = std::round(barBox->y + (barBox->h - scaledButtonSize) / 2.0);
 +        CBox         buttonBox = {bx, by, std::round(scaledButtonSize), std::round(scaledButtonSize)};
@@ -87,9 +88,9 @@
 +        buttonBox.y += 2;
 +        buttonBox.h -= 5;
 +        const double X = buttonBox.x, Y = buttonBox.y, W = buttonBox.w, H = buttonBox.h;
-+        auto         rect = [](double x, double y, double w, double h, Config::INTEGER c) {
++        auto         rect = [&ctx](double x, double y, double w, double h, Config::INTEGER c) {
 +            if (w > 0 && h > 0)
-+                g_pHyprOpenGL->renderRect(CBox{x, y, w, h}, configColor(c), {.round = 0, .roundingPower = 0.0F});
++                g_pHyprOpenGL->renderRect(ctx, CBox{x, y, w, h}, configColor(c), {.round = 0, .roundingPower = 0.0F});
 +        };
 +
 +        rect(X, Y, W, H, bevelShadow);
@@ -102,17 +103,21 @@
 +            rect(X + 1, Y + 1, W - 2, H - 2, bevelDark);
 +            rect(X + 1, Y + 1, W - 3, H - 3, bevelLight);
 +            rect(X + 2, Y + 2, W - 4, H - 4, bevelHighlight);
-+            if (i + 1 == visibleCount)
-+                rect(X + 1, Y + 1, 1, H - 3, bevelHighlight);
++        }
++        if (i + 1 == visibleCount) {
++            rect(X - 2, Y + 1, 1, H - 2, bevelDark);
++            rect(X - 1, Y, 1, H, bevelShadow);
 +        }
  
          offset += scaledButtonsPad + scaledButtonSize;
      }
-@@ -392,15 +450,16 @@
+@@ -427,18 +485,17 @@
              // render icon
              auto fgcol = button.userfg ? button.fgcol : (button.bgcol.r + button.bgcol.g + button.bgcol.b < 1) ? CHyprColor(0xFFFFFFFF) : CHyprColor(0xFF000000);
  
--            button.iconTex = g_pHyprRenderer->renderText(button.icon, fgcol, std::round(button.size * 0.62 * scale), false, "sans", scaledButtonSize);
+-            button.iconTex =
+-                g_pHyprRenderer->renderText(button.icon, fgcol, std::round(button.size * 0.62 * scale), false, g_pGlobalState->config.barTextFont->value(), scaledButtonSize);
+-            button.m_fIconScale = scale;
 +            button.iconTex = g_pHyprRenderer->renderText(button.icon, fgcol, std::round(HEIGHT * 0.6 * scale), false, "monospace", scaledButtonSize);
          }
  
@@ -122,15 +127,17 @@
 -        const auto iconX = barBox->x + (BUTTONSRIGHT ? barBox->width - offset - scaledButtonSize / 2.0 : offset + scaledButtonSize / 2.0) - button.iconTex->m_size.x / 2.0;
 -        const auto iconY = barBox->y + barBox->height / 2.0 - button.iconTex->m_size.y / 2.0;
 -        CBox       pos   = {iconX, iconY, button.iconTex->m_size.x, button.iconTex->m_size.y};
+-        pos.round(); // snap to whole pixels, otherwise the icon is sampled at a half-pixel offset and blurs
 +        const auto iconX = std::round(barBox->x + (BUTTONSRIGHT ? barBox->width - offset - scaledButtonSize / 2.0 : offset + scaledButtonSize / 2.0) - button.iconTex->m_size.x / 2.0);
 +        const auto iconY = retroCenter(barBox->y, barBox->height, retroInk(button.icon, "monospace", std::round(HEIGHT * 0.6 * scale)));
 +        const int  press = (m_iButtonHoverState & (1 << i)) ? 1 : 0;
 +        CBox       pos   = {iconX + press, iconY + press, button.iconTex->m_size.x, button.iconTex->m_size.y};
++            button.m_fIconScale = scale;
  
          if (!ICONONHOVER || (ICONONHOVER && m_iButtonHoverState > 0))
-             g_pHyprOpenGL->renderTexture(button.iconTex, pos, {.a = a});
-@@ -435,6 +494,13 @@
-     g_pHyprRenderer->m_renderPass.add(makeUnique<CBarPassElement>(data));
+             g_pHyprOpenGL->renderTexture(ctx, button.iconTex, pos, {.a = a});
+@@ -473,6 +530,13 @@
+     Render::IHyprRenderer::addPassElement(ctx, makeUnique<CBarPassElement>(data));
  }
  
 +static double retroButtonsWidth(float scale) {
@@ -140,18 +147,18 @@
 +    return w;
 +}
 +
- void CHyprBar::renderPass(PHLMONITOR pMonitor, const float& a) {
+ void CHyprBar::renderPass(Render::CRenderContext& ctx, PHLMONITOR pMonitor, const float& a) {
      const auto  PWINDOW = m_pWindow.lock();
  
-@@ -540,7 +606,14 @@
+@@ -586,7 +650,14 @@
          glStencilFunc(GL_ALWAYS, 1, 0xFF);
      }
  
--    CBox textBox = {titleBarBox.x, titleBarBox.y, (int)BARBUF.x, (int)BARBUF.y};
+-    CBox textBox = {titleBarBox.x, titleBarBox.y, BARBUF.x, BARBUF.y};
 +    const double barH = std::round(HEIGHT * pMonitor->m_scale);
 +    if (barH >= 4) {
-+        g_pHyprOpenGL->renderRect(CBox{titleBarBox.x, titleBarBox.y + barH - 2, titleBarBox.w, 1}, configColor(bevelDark), {.round = 0, .roundingPower = 0.0F});
-+        g_pHyprOpenGL->renderRect(CBox{titleBarBox.x, titleBarBox.y + barH - 1, titleBarBox.w, 1}, configColor(bevelShadow), {.round = 0, .roundingPower = 0.0F});
++        g_pHyprOpenGL->renderRect(ctx, CBox{titleBarBox.x, titleBarBox.y + barH - 2, titleBarBox.w, 1}, configColor(bevelDark), {.round = 0, .roundingPower = 0.0F});
++        g_pHyprOpenGL->renderRect(ctx, CBox{titleBarBox.x, titleBarBox.y + barH - 1, titleBarBox.w, 1}, configColor(bevelShadow), {.round = 0, .roundingPower = 0.0F});
 +    }
 +
 +    int  totalOffset = 0;
@@ -159,7 +166,7 @@
      if (ENABLETITLE && m_pTextTex) {
          const auto BARPADDING       = g_pGlobalState->config.barPadding->value();
          const auto BARBUTTONPADDING = g_pGlobalState->config.barButtonPadding->value();
-@@ -556,12 +629,72 @@
+@@ -602,12 +673,72 @@
          const auto scaledBarPadding  = BARPADDING * pMonitor->m_scale;
          const auto xOffset           = ALIGN == "left" ? std::round(scaledBarPadding + (BUTTONSRIGHT ? 0 : scaledButtonsSize)) :
                                                           std::round(((BARBUF.x - scaledBorderSize) / 2.0 - m_pTextTex->m_size.x / 2.0));
@@ -177,37 +184,37 @@
 +        totalOffset        = textBar.w;
 +        textBar.round();
 +        if (textBar.w >= 8 && textBar.h >= 8) {
-+            g_pHyprOpenGL->scissor(textBar);
++            g_pHyprOpenGL->scissor(ctx, textBar);
 +
 +            CHyprColor textColor_1 = configColor(bevelShadow);
 +            textBar.h -= 2;
-+            g_pHyprOpenGL->renderRect(textBar, textColor_1, {.round = 0, .roundingPower = 0.0F});
++            g_pHyprOpenGL->renderRect(ctx, textBar, textColor_1, {.round = 0, .roundingPower = 0.0F});
 +
 +            CHyprColor textColor_2 = configColor(bevelHighlight);
 +            textBar.w -= 1;
 +            textBar.h -= 1;
-+            g_pHyprOpenGL->renderRect(textBar, textColor_2, {.round = 0, .roundingPower = 0.0F});
++            g_pHyprOpenGL->renderRect(ctx, textBar, textColor_2, {.round = 0, .roundingPower = 0.0F});
 +
 +            CHyprColor textColor_3 = configColor(bevelDark);
 +            textBar.x += 1;
 +            textBar.y += 1;
 +            textBar.w -= 1;
 +            textBar.h -= 1;
-+            g_pHyprOpenGL->renderRect(textBar, textColor_3, {.round = 0, .roundingPower = 0.0F});
++            g_pHyprOpenGL->renderRect(ctx, textBar, textColor_3, {.round = 0, .roundingPower = 0.0F});
 +
 +            CHyprColor textColor_4 = configColor(bevelLight);
 +            textBar.w -= 1;
 +            textBar.h -= 1;
-+            g_pHyprOpenGL->renderRect(textBar, textColor_4, {.round = 0, .roundingPower = 0.0F});
++            g_pHyprOpenGL->renderRect(ctx, textBar, textColor_4, {.round = 0, .roundingPower = 0.0F});
 +
 +            textBar.x += 1;
 +            textBar.y += 1;
 +            textBar.w -= 1;
 +            textBar.h -= 1;
-+            g_pHyprOpenGL->renderRect(textBar, textColor_2, {.round = 0, .roundingPower = 0.0F});
++            g_pHyprOpenGL->renderRect(ctx, textBar, textColor_2, {.round = 0, .roundingPower = 0.0F});
 +        }
  
-         g_pHyprOpenGL->renderTexture(m_pTextTex, titleBox, {.a = a});
+         g_pHyprOpenGL->renderTexture(ctx, m_pTextTex, titleBox, {.a = a});
      }
  
 +    CHyprColor gripColor_1  = configColor(bevelDark);
@@ -219,23 +226,24 @@
 +        for (int i = 0; i < 3; i++) {
 +            gripBarDecor.y += 4;
 +            gripBarDecor.h = 2;
-+            g_pHyprOpenGL->scissor(gripBarDecor);
-+            g_pHyprOpenGL->renderRect(gripBarDecor, gripColor_1, {.round = 0, .roundingPower = 0});
++            g_pHyprOpenGL->scissor(ctx, gripBarDecor);
++            g_pHyprOpenGL->renderRect(ctx, gripBarDecor, gripColor_1, {.round = 0, .roundingPower = 0});
 +
 +            gripBarDecor.y += 1;
 +            gripBarDecor.h = 1;
 +            gripBarDecor.x += 1;
-+            g_pHyprOpenGL->scissor(gripBarDecor);
-+            g_pHyprOpenGL->renderRect(gripBarDecor, gripColor_2, {.round = 0, .roundingPower = 0});
++            g_pHyprOpenGL->scissor(ctx, gripBarDecor);
++            g_pHyprOpenGL->renderRect(ctx, gripBarDecor, gripColor_2, {.round = 0, .roundingPower = 0});
 +            gripBarDecor.x -= 1;
 +        }
 +    }
 +
-     renderBarButtons(&textBox, pMonitor->m_scale, a);
+     renderBarButtons(ctx, &textBox, pMonitor->m_scale, a);
      m_bButtonsDirty = false;
  
---- a/hyprbars/CMakeLists.txt
-+++ b/hyprbars/CMakeLists.txt
+diff -ruN a/hyprbars/CMakeLists.txt b/hyprbars/CMakeLists.txt
+--- a/hyprbars/CMakeLists.txt	2026-12-05 05:46:34.010566839 +0100
++++ b/hyprbars/CMakeLists.txt	2026-12-05 05:46:34.012562764 +0100
 @@ -14,6 +14,7 @@
  find_package(PkgConfig REQUIRED)
  pkg_check_modules(deps REQUIRED IMPORTED_TARGET
@@ -244,29 +252,31 @@
      libdrm
      libinput
      libudev
---- a/hyprbars/globals.hpp
-+++ b/hyprbars/globals.hpp
-@@ -29,7 +29,7 @@
+diff -ruN a/hyprbars/globals.hpp b/hyprbars/globals.hpp
+--- a/hyprbars/globals.hpp	2026-12-05 05:46:34.010792710 +0100
++++ b/hyprbars/globals.hpp	2026-12-05 05:46:34.012755581 +0100
+@@ -33,7 +33,7 @@
      uint32_t                  titleColorRuleIdx = 0;
  
      struct {
--        SP<Config::Values::CColorValue>  barColor, textColor, inactiveButtonColor;
-+        SP<Config::Values::CColorValue>  barColor, textColor, inactiveButtonColor, white, light, dark, shadow;
-         SP<Config::Values::CIntValue>    barHeight;
-         SP<Config::Values::CIntValue>    barTextSize;
-         SP<Config::Values::CIntValue>    barPadding;
---- a/hyprbars/main.cpp
-+++ b/hyprbars/main.cpp
-@@ -144,6 +144,7 @@
-             return Config::Lua::Bindings::Internal::configError(L, "add_button: failed to parse fg_color");
+-        SP<Config::Values::CColorValue>      barColor, textColor, inactiveButtonColor;
++        SP<Config::Values::CColorValue>      barColor, textColor, inactiveButtonColor, white, light, dark, shadow;
+         SP<Config::Values::CIntValue>        barHeight;
+         SP<Config::Values::CIntValue>        barTextSize;
+         SP<Config::Values::CFontWeightValue> barTextWeight;
+diff -ruN a/hyprbars/main.cpp b/hyprbars/main.cpp
+--- a/hyprbars/main.cpp	2026-12-05 05:46:34.010814842 +0100
++++ b/hyprbars/main.cpp	2026-12-05 05:46:34.012777933 +0100
+@@ -96,6 +96,7 @@
  
+         button.userfg = true;
          button.fgcol = parser.parsed();
 +        button.userfg = true;
      }
  
      {
-@@ -229,6 +230,14 @@
-     g_pGlobalState->config.iconOnHover         = makeShared<Config::Values::CBoolValue>("plugin:hyprbars:icon_on_hover", "Whether to use an icon on hover of the buttons", false);
+@@ -197,6 +198,14 @@
+         "plugin:hyprbars:buttons_on_hover", "Whether the buttons are only drawn while the cursor is over the bar", false);
      g_pGlobalState->config.onDoubleClick       = makeShared<Config::Values::CStringValue>("plugin:hyprbars:on_double_click", "Action to execute on double click of the bar", "");
  
 +    g_pGlobalState->config.white  = makeShared<Config::Values::CColorValue>("plugin:hyprbars:col.white", "Bevel white", 0xffffffff);

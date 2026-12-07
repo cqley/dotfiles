@@ -38,9 +38,13 @@ in
 
     cursor_shape beam
     cursor_blink_interval 1
+    mouse_hide_wait 0
 
     confirm_os_window_close 0
     remember_window_size no
+
+    window_padding_width 6
+    placement_strategy top-left
     allow_remote_control no
 
     background_opacity 1

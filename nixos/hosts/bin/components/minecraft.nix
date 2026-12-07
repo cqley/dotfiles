@@ -97,7 +97,7 @@ let
       StandardError = "journal";
       Restart = "on-failure";
       TimeoutStopSec = 90;
-      IPAddressDeny = [ "localhost" "10.0.0.0/24" "2a14:7c0:1002:1307::/64" ];
+      IPAddressDeny = [ "localhost" "10.0.0.0/24" "2a14:7c0:1002:12da::/64" ];
     };
   };
 
@@ -370,6 +370,7 @@ in
       wantedBy = [ "multi-user.target" ];
       wants = [ "network-online.target" ];
       after = [ "network-online.target" "systemd-tmpfiles-setup.service" ];
+      restartIfChanged = false;
       path = [ pkgs.coreutils pkgs.systemd pkgs.jq ];
       script = valid + each + ''
           if [ "$(jq -r '.autostart // false' "$cfg")" = true ]; then systemctl start --no-block "minecraft@$name.service"; fi
@@ -387,7 +388,7 @@ in
       path = [ pkgs.systemd ];
       environment.DENO_DIR = "/var/lib/mcpanel/.deno";
       script = ''
-        exec ${pkgs.deno}/bin/deno run --no-prompt --allow-net=5.231.118.153,api.modrinth.com,cdn.modrinth.com,piston-meta.mojang.com,piston-data.mojang.com,meta.fabricmc.net,sessionserver.mojang.com --allow-read=${root},/var/lib/mcpanel,/run/minecraft,/run/mcpanel,${page} --allow-write=${root},/var/lib/mcpanel,/run/minecraft,/run/mcpanel --allow-run=systemctl,journalctl ${./minecraft/panel.js} ${page}
+        exec ${pkgs.deno}/bin/deno run --no-prompt --allow-net=5.231.118.153,api.modrinth.com,cdn.modrinth.com,piston-meta.mojang.com,piston-data.mojang.com,meta.fabricmc.net,sessionserver.mojang.com,unix:/run/mcpanel/panel.sock --allow-read=${root},/var/lib/mcpanel,/run/minecraft,/run/mcpanel,${page} --allow-write=${root},/var/lib/mcpanel,/run/minecraft,/run/mcpanel --allow-run=systemctl,journalctl ${./minecraft/panel.js} ${page}
       '';
       serviceConfig = bin.sandbox // {
         User = "mcpanel";

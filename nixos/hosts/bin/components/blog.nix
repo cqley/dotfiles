@@ -17,7 +17,7 @@
     environment.DENO_DIR = "/var/lib/blog/.deno";
     environment.CWEBP = "${pkgs.libwebp}/bin/cwebp";
     script = ''
-      exec ${pkgs.deno}/bin/deno run --no-prompt --allow-net=127.0.0.1:4600 --allow-read=/var/lib/blog,/run/blog,${./blog} --allow-write=/var/lib/blog,/run/blog --allow-run=${pkgs.libwebp}/bin/cwebp --allow-env=STATE_DIRECTORY,PORT,CWEBP ${./blog}/server.js
+      exec ${pkgs.deno}/bin/deno run --no-prompt --allow-net=127.0.0.1:4600,unix:/run/blog/admin.sock --allow-read=/var/lib/blog,/run/blog,${./blog} --allow-write=/var/lib/blog,/run/blog --allow-run=${pkgs.libwebp}/bin/cwebp --allow-env=STATE_DIRECTORY,PORT,CWEBP ${./blog}/server.js
     '';
     serviceConfig = bin.sandbox // {
       User = "blog";

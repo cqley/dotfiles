@@ -41,14 +41,24 @@
     address = "5.231.118.153";
     prefixLength = 24;
   }];
+  networking.interfaces.ens18.ipv6.addresses = [{
+    address = "2a14:7c0:1002:12da::1";
+    prefixLength = 64;
+  }];
   networking.defaultGateway = {
     address = "5.231.118.1";
+    interface = "ens18";
+  };
+  networking.defaultGateway6 = {
+    address = "2a14:7c0:1000::1";
     interface = "ens18";
   };
   networking.nameservers = [ "1.1.1.1" "8.8.8.8" ];
 
   services.nscd.enable = false;
-  services.journald.extraConfig = "SystemMaxUse=3G";
+  services.journald = {
+    settings.Journal.SystemMaxUse = "3G";
+  };
   services.syncthing.guiAddress = "/home/cat/.config/syncthing/gui.sock";
   system.nssModules = lib.mkForce [];
 }

@@ -55,7 +55,6 @@
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    jack.enable = true;
   };
 
   security.wrappers.gsr-kms-server = {
@@ -87,7 +86,11 @@
     enable = true;
     keyboards.default = {
       ids = [ "3554:fa09" ];
-      settings.main.capslock = "home";
+      settings.main = {
+        capslock = "home";
+        rightcontrol = "rightcontrol";
+        rightshift = "rightshift";
+      };
     };
   };
 
@@ -108,6 +111,7 @@
     libnotify
     libreoffice
     mpv
+    pipewire.jack
     pkgs-unstable.quickshell
     wiremix
     wl-clipboard

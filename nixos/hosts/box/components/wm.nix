@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
   home.files.".config/hypr/hyprland.lua".text = ''
@@ -27,28 +27,44 @@
         hl.exec_cmd("env QSG_RENDER_LOOP=threaded __EGL_VENDOR_LIBRARY_FILENAMES=/run/opengl-driver/share/glvnd/egl_vendor.d/10_nvidia.json quickshell -p ~/.config/quickshell/shell.qml")
     end)
 
-    local border_color = "rgba(ffffffff)"
+    local inside = "rgba(ffffffff)"
+    local outside = "rgba(000000ff)"
     local colors_ok, colors = pcall(dofile, (os.getenv("HOME") or "") .. "/.colors/colors.lua")
     if colors_ok and colors and colors.accent then
-        border_color = "rgba(" .. colors.accent:gsub("#", "") .. "ff)"
+        inside = "rgba(" .. colors.accent:gsub("#", "") .. "ff)"
     end
+    if colors_ok and colors and colors.background then
+        outside = "rgba(" .. colors.background:gsub("#", "") .. "ff)"
+    end
+
+    hl.plugin.load("${pkgs.hyprlandPlugins.borders-plus-plus}/lib/libborders-plus-plus.so")
 
     config({
         general = {
             gaps_in = 2.5,
             gaps_out = 5,
-            border_size = 1,
+            border_size = 0,
             resize_on_border = false,
-            col = { active_border = border_color },
             allow_tearing = false,
             layout = "dwindle",
         },
     })
 
     config({
+        plugin = {
+            borders_plus_plus = {
+                add_borders = 2,
+                ["col.border_1"] = inside,
+                border_size_1 = 3,
+                ["col.border_2"] = outside,
+                border_size_2 = 3,
+            },
+        },
+    })
+
+    config({
         decoration = {
             rounding = 0,
-            rounding_power = 0,
             active_opacity = 1.0,
             inactive_opacity = 1.0,
             shadow = {
@@ -83,6 +99,13 @@
             disable_splash_rendering = true,
             initial_workspace_tracking = true,
         },
+        ecosystem = {
+            no_donation_nag = true,
+            no_update_news = true,
+        },
+        render = {
+            cm_auto_hdr = 0,
+        },
     })
 
     config({
@@ -98,7 +121,6 @@
     curve("quick", { type = "bezier", points = { {0.15, 0}, {0.1, 1} } })
     curve("hard", { type = "bezier", points = { {0, 1}, {0, 1} } })
     animation({ leaf = "global", enabled = true, speed = 5, bezier = "default" })
-    animation({ leaf = "border", enabled = true, speed = 2.5, bezier = "easeOutQuint" })
     animation({ leaf = "windows", enabled = true, speed = 2.5, bezier = "easeOutQuint" })
     animation({ leaf = "windowsIn", enabled = true, speed = 2, bezier = "easeOutQuint", style = "popin 90%" })
     animation({ leaf = "windowsOut", enabled = true, speed = 1, bezier = "linear", style = "popin 90%" })

@@ -37,6 +37,13 @@
     options = "--delete-older-than 3d";
   };
 
+  boot.blacklistedKernelModules = [ "esp4" "esp6" "rxrpc" ];
+  boot.extraModprobeConfig = ''
+    install esp4 ${pkgs.coreutils}/bin/false
+    install esp6 ${pkgs.coreutils}/bin/false
+    install rxrpc ${pkgs.coreutils}/bin/false
+  '';
+
   zramSwap = {
     enable = true;
     memoryPercent = 25;
