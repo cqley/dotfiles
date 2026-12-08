@@ -6,6 +6,7 @@
     ./components/wireguard.nix
     ./components/wm.nix
     ./components/retro.nix
+    ./components/lucy.nix
     ../../modules/common/core.nix
     ../../modules/common/names.nix
     ../../modules/desktop/mesh.nix
@@ -17,6 +18,7 @@
     ../../modules/common/public.nix
     ../../modules/desktop/ariang.nix
     ../../modules/desktop/espanso.nix
+    ../../modules/desktop/helium.nix
     ../../modules/desktop/mc.nix
   ];
   
@@ -67,10 +69,6 @@
   services.udisks2.enable = true;
   programs.hyprland.enable = true;
 
-  environment.etc."xdg/kitty/kitty.conf".text = lib.mkAfter ''
-    cursor_trail 3
-    cursor_trail_decay 0.1 0.4
-  '';
   programs.dconf.enable = true;
   programs.steam.enable = true;
   programs.steam.extraCompatPackages = with pkgs; [

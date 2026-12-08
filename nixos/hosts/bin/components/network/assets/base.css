@@ -54,6 +54,12 @@
   font-display: swap;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
 :root {
   --bg: #fff;
   --fg: #222;

@@ -18,7 +18,6 @@
     claude-code
     pkgs-unstable.codex
     dnsutils
-    kitty
     ouch
     sox
     tmux

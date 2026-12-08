@@ -5,6 +5,7 @@
     ./hardware-configuration.nix
     ./components/wireguard.nix
     ./components/wm.nix
+    ./components/lucy.nix
     ../../modules/common/core.nix
     ../../modules/common/names.nix
     ../../modules/desktop/mesh.nix
@@ -16,6 +17,7 @@
     ../../modules/common/public.nix
     ../../modules/desktop/ariang.nix
     ../../modules/desktop/espanso.nix
+    ../../modules/desktop/helium.nix
   ];
   
   boot.loader.systemd-boot.enable = true;

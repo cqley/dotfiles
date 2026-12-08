@@ -27,33 +27,20 @@ in
     "avif" "bmp" "gif" "heif" "jpeg" "jpg" "jxl" "pjpeg" "png" "qoi" "svg+xml" "tiff" "tiff-fx" "webp" "x-bmp" "x-farbfeld" "x-png"
   ]) (_: "imv.desktop");
 
-  environment.etc."xdg/kitty/kitty.conf".text = ''
-    include ~/.colors/kitty.conf
-
-    shell fish
-    shell_integration no-cursor
-
-    font_family Courier Prime
-    font_size 12
-
-    cursor_shape beam
-    cursor_blink_interval 1
-    mouse_hide_wait 0
-
-    confirm_os_window_close 0
-    remember_window_size no
-
-    window_padding_width 6
-    placement_strategy top-left
-    allow_remote_control no
-
-    background_opacity 1
-    background_blur 1
-    dynamic_background_opacity 1
-    scrollbar_handle_opacity 0
-    scrollbar_track_opacity 0
-    scrollbar_track_hover_opacity 0
-  '';
+  programs.foot = {
+    enable = true;
+    settings = {
+      main = {
+        font = "Courier Prime:size=12";
+        pad = "6x6";
+      };
+      cursor = {
+        style = "beam";
+        blink = "yes";
+        blink-rate = 1000;
+      };
+    };
+  };
 
   environment.etc."xdg/gtk-3.0/settings.ini".text = gtk true;
   environment.etc."xdg/gtk-4.0/settings.ini".text = gtk false;

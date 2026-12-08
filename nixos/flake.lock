@@ -20,6 +20,46 @@
         "type": "github"
       }
     },
+    "lucy": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ],
+        "sswc": "sswc"
+      },
+      "locked": {
+        "lastModified": 1796702882,
+        "narHash": "sha256-okglpdYZagT573tLYRGI4jSydIX6k+2hTUA4x1nwaxI=",
+        "path": "/home/cat/lucy",
+        "type": "path"
+      },
+      "original": {
+        "path": "/home/cat/lucy",
+        "type": "path"
+      }
+    },
+    "neu": {
+      "inputs": {
+        "nixpkgs": [
+          "lucy",
+          "sswc",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796340183,
+        "narHash": "sha256-xUwMnXkr/iD90gP7uh4tqzwbrjJR1U5QHugRhrVgzCE=",
+        "owner": "ricardomaps",
+        "repo": "neu-nix",
+        "rev": "beea9eec141bf65b520cd6558683e5e349606f4c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ricardomaps",
+        "repo": "neu-nix",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796288735,
@@ -55,8 +95,28 @@
     "root": {
       "inputs": {
         "helium": "helium",
+        "lucy": "lucy",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable"
+      }
+    },
+    "sswc": {
+      "inputs": {
+        "neu": "neu",
+        "nixpkgs": [
+          "lucy",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796702777,
+        "narHash": "sha256-Yfekb+AS3cb2isNY0ymvv0jRIdJZbhO6tKW22B+vbM0=",
+        "path": "/home/cat/lucy/sswc",
+        "type": "path"
+      },
+      "original": {
+        "path": "/home/cat/lucy/sswc",
+        "type": "path"
       }
     }
   },

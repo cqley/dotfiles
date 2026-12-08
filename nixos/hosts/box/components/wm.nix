@@ -17,7 +17,7 @@
     hl.monitor({ output = "DP-1", mode = "1920x1080@144", position = "-1080x-330", scale = 1, transform = 3 })
 
     local mod = "SUPER"
-    local terminal = "kitty"
+    local terminal = "foot"
     local browser = "helium"
 
     hl.on("hyprland.start", function ()

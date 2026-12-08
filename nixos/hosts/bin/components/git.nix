@@ -4,11 +4,16 @@ let
   root = "/var/lib/git";
   host = "git.1f2t.org";
 
+  mine = config.users.users.cat.openssh.authorizedKeys.keys ++ [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDkDAmlLKbnBLZ3VOaz4dpMrVgDejUUe0bLaXO2KBEiO cat@bin"
+  ];
+
   users = {
-    cat = config.users.users.cat.openssh.authorizedKeys.keys ++ [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDkDAmlLKbnBLZ3VOaz4dpMrVgDejUUe0bLaXO2KBEiO cat@bin"
-    ];
+    cat = mine;
+    wayland = mine;
   };
+
+  owners = key: lib.concatStringsSep " " (lib.attrNames (lib.filterAttrs (_: keys: lib.elem key keys) users));
 
   path = lib.makeBinPath [ pkgs.git pkgs.coreutils pkgs.gnused pkgs.gawk ];
   script = name: pkgs.writeScript name (builtins.replaceStrings [ "#!/bin/sh\n" ] [ ''
@@ -41,9 +46,7 @@ in
     createHome = true;
     homeMode = "750";
     useDefaultShell = true;
-    openssh.authorizedKeys.keys = lib.concatLists (lib.mapAttrsToList
-      (name: keys: map (key: ''command="${ssh} ${name}",restrict ${key}'') keys)
-      users);
+    openssh.authorizedKeys.keys = map (key: ''command="${ssh} ${owners key}",restrict ${key}'') (lib.unique (lib.concatLists (lib.attrValues users)));
   };
 
   users.users.gitweb = {

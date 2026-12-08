@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{with .F.Name}}{{.}}{{else}}kiwi{{end}}</title>
-{{if .Abs}}<meta property="og:title" content="{{.F.Name}}">
-{{if eq .F.Kind "image"}}<meta property="og:image" content="{{.Abs}}">
+{{if .Abs}}{{if eq .F.Kind "image"}}<meta property="og:image" content="{{.Abs}}">
 <meta name="twitter:card" content="summary_large_image">
 {{else if eq .F.Kind "video"}}<meta property="og:type" content="video.other">
 <meta property="og:video" content="{{.Abs}}">
