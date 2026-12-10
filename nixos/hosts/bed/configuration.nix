@@ -61,6 +61,10 @@
   services.upower.enable = true;
   programs.hyprland.enable = true;
   programs.dconf.enable = true;
+  programs.steam.enable = true;
+  programs.steam.extraCompatPackages = with pkgs; [
+    proton-ge-bin
+  ];
   hardware.uinput.enable = true;
 
   xdg.portal = {
@@ -82,6 +86,8 @@
 
 
   users.users.cat.extraGroups = [ "video" "input" "uinput" ];
+
+  environment.sessionVariables.STEAM_FORCE_DESKTOPUI_SCALING = "1.6";
 
   environment.systemPackages = with pkgs; [
     awww

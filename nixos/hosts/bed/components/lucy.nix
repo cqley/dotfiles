@@ -1,5 +1,5 @@
 { inputs, ... }:
 
 {
-  imports = [ inputs.lucy.nixosModules.default ];
+  imports = [ inputs.lucygit.nixosModules.default ];
 }

@@ -38,10 +38,53 @@
         "type": "path"
       }
     },
+    "lucygit": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ],
+        "sswc": "sswc_2"
+      },
+      "locked": {
+        "lastModified": 1796804095,
+        "narHash": "sha256-Q1Q0yi9of/iB/o8Rr+aqkqlpYW2HYHXsTAKrwRXEzQQ=",
+        "ref": "refs/heads/main",
+        "rev": "3d59e54732dcd9994816f2404d9db74ec8f98254",
+        "revCount": 7,
+        "type": "git",
+        "url": "https://git.1f2t.org/wayland/lucy"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.1f2t.org/wayland/lucy"
+      }
+    },
     "neu": {
       "inputs": {
         "nixpkgs": [
           "lucy",
+          "sswc",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796340183,
+        "narHash": "sha256-xUwMnXkr/iD90gP7uh4tqzwbrjJR1U5QHugRhrVgzCE=",
+        "owner": "ricardomaps",
+        "repo": "neu-nix",
+        "rev": "beea9eec141bf65b520cd6558683e5e349606f4c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ricardomaps",
+        "repo": "neu-nix",
+        "type": "github"
+      }
+    },
+    "neu_2": {
+      "inputs": {
+        "nixpkgs": [
+          "lucygit",
           "sswc",
           "nixpkgs"
         ]
@@ -96,6 +139,7 @@
       "inputs": {
         "helium": "helium",
         "lucy": "lucy",
+        "lucygit": "lucygit",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable"
       }
@@ -117,6 +161,28 @@
       "original": {
         "path": "/home/cat/lucy/sswc",
         "type": "path"
+      }
+    },
+    "sswc_2": {
+      "inputs": {
+        "neu": "neu_2",
+        "nixpkgs": [
+          "lucygit",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796804059,
+        "narHash": "sha256-Yr8l9Iu3cvBwQJUo40WB9KBSt34mBhzbSf1NRSdvuKM=",
+        "ref": "refs/heads/main",
+        "rev": "af56362290e644d9ed8bd120adde4c22dde13fb7",
+        "revCount": 9,
+        "type": "git",
+        "url": "https://git.1f2t.org/wayland/sswc"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.1f2t.org/wayland/sswc"
       }
     }
   },

@@ -118,6 +118,12 @@
         },
     })
 
+    config({
+        xwayland = {
+            force_zero_scaling = true,
+        },
+    })
+
     curve("easeOutQuint", { type = "bezier", points = { {0.20, 1}, {0.30, 1} } })
     curve("easeInOutCubic", { type = "bezier", points = { {0.65, 0.05}, {0.35, 1} } })
     curve("linear", { type = "bezier", points = { {0, 0}, {1, 1} } })

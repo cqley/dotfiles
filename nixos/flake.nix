@@ -13,6 +13,10 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
       inputs.sswc.url = "path:/home/cat/lucy/sswc";
     };
+    lucygit = {
+      url = "git+https://git.1f2t.org/wayland/lucy";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 
   outputs = { nixpkgs, nixpkgs-unstable, ... }@inputs:
