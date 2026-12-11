@@ -1,0 +1,127 @@
+#masthead-ad,
+#player-ads,
+ytd-ad-slot-renderer,
+ytd-in-feed-ad-layout-renderer,
+ytd-display-ad-renderer,
+ytd-promoted-sparkles-web-renderer,
+ytd-compact-promoted-video-renderer,
+ytd-banner-promo-renderer,
+ytd-statement-banner-renderer,
+ytd-primetime-promo-renderer,
+ytd-mealbar-promo-renderer,
+yt-mealbar-promo-renderer,
+ytd-brand-video-singleton-renderer,
+ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
+ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"],
+tp-yt-paper-dialog:has(yt-mealbar-promo-renderer, ytd-mealbar-promo-renderer),
+ytd-guide-entry-renderer:has(a[href^="/premium"], a[href*="youtube.com/premium"]),
+ytd-compact-link-renderer:has(a[href^="/premium"], a[href*="youtube.com/premium"]),
+.ytp-ad-overlay-container,
+.ytp-paid-content-overlay,
+ytd-reel-shelf-renderer,
+ytd-rich-shelf-renderer[is-shorts],
+ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+ytm-shorts-lockup-view-model,
+ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+ytd-video-renderer:has(a[href^="/shorts/"]),
+ytd-grid-video-renderer:has(a[href^="/shorts/"]),
+ytd-guide-entry-renderer:has(a[href="/shorts"], a[title="Shorts"]),
+ytd-mini-guide-entry-renderer:has(a[href="/shorts"], a[title="Shorts"]),
+yt-chip-cloud-chip-renderer:has([title="Shorts"]),
+yt-tab-shape[tab-title="Shorts"],
+ytd-post-renderer,
+ytd-backstage-post-thread-renderer,
+ytd-backstage-poll-renderer,
+ytd-rich-item-renderer:has(ytd-post-renderer),
+ytd-rich-section-renderer:has(ytd-post-renderer),
+ytd-rich-section-renderer:has(ytd-backstage-post-thread-renderer),
+yt-tab-shape[tab-title="Posts"],
+yt-tab-shape[tab-title="Community"],
+ytd-browse[page-subtype="home"] ytd-feed-filter-chip-bar-renderer,
+ytd-browse[page-subtype="home"] #chips-wrapper,
+ytd-browse[page-subtype="home"] #header.ytd-rich-grid-renderer,
+#description-interaction {
+  display: none !important;
+}
+
+ytd-app:has(ytd-browse[page-subtype="home"]:not([hidden])) #frosted-glass.with-chipbar {
+  height: 56px !important;
+}
+
+#description.ytd-watch-metadata,
+#description.ytd-watch-metadata:hover {
+  background: var(--yt-spec-badge-chip-background) !important;
+}
+
+button.ytSpecButtonShapeNextHost:hover,
+button.ytSpecButtonShapeNextHost:hover *,
+button.yt-spec-button-shape-next:hover,
+button.yt-spec-button-shape-next:hover * {
+  color: #f2b8e2 !important;
+}
+
+[fill="#FF0033" i],
+[fill="#FF0000" i],
+[fill="red" i] {
+  fill: #f2b8e2 !important;
+}
+
+.ytp-play-progress,
+.ytp-swatch-background-color,
+.ytp-scrubber-button,
+.ytp-settings-button.ytp-hd-quality-badge::after,
+.ytp-chrome-controls .ytp-button[aria-pressed="true"]::after {
+  background: #f2b8e2 !important;
+}
+
+ytd-channel-name,
+ytd-channel-name *,
+#attributed-channel-name,
+#attributed-channel-name *,
+#author-text,
+#author-text *,
+#channel-title,
+#channel-title *,
+yt-page-header-view-model h1,
+yt-page-header-view-model h1 *,
+yt-content-metadata-view-model .ytContentMetadataViewModelMetadataRow:first-child,
+yt-content-metadata-view-model .ytContentMetadataViewModelMetadataRow:first-child *,
+a.ytAttributedStringLink,
+a.ytAttributedStringLink *,
+a.yt-core-attributed-string__link,
+yt-formatted-string a.yt-simple-endpoint {
+  color: #f2b8e2 !important;
+}
+
+#expand:hover,
+#collapse:hover,
+#more:hover,
+#less:hover,
+#expand:hover *,
+#collapse:hover *,
+#more:hover *,
+#less:hover * {
+  color: #f2b8e2 !important;
+}
+
+input:focus,
+textarea:focus,
+[contenteditable="true"]:focus {
+  color: #f2b8e2 !important;
+  caret-color: #f2b8e2 !important;
+}
+
+input.ytSearchboxComponentInput:focus {
+  outline: none !important;
+}
+
+.ytSearchboxComponentInputBoxHasFocus {
+  border-color: #c6c6c6 !important;
+  box-shadow: inset 0 1px 2px #eee !important;
+}
+
+.ytSearchboxComponentInputBoxDark.ytSearchboxComponentInputBoxHasFocus {
+  border-color: #303030 !important;
+  box-shadow: none !important;
+}

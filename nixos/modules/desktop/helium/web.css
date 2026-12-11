@@ -1,0 +1,25 @@
+*,
+*::before,
+*::after {
+  scrollbar-width: none !important;
+}
+
+::selection {
+  background: #f2b8e2 !important;
+  color: #222 !important;
+}
+
+a:hover,
+a:focus-visible {
+  color: #f2b8e2 !important;
+  outline: none !important;
+}
+
+:not(a, input, textarea, select, [contenteditable]):focus-visible {
+  outline: 1px solid #f2b8e2 !important;
+  outline-offset: 0 !important;
+}
+
+button:hover {
+  border-color: #f2b8e2 !important;
+}
