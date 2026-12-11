@@ -25,7 +25,7 @@
   ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
-  nix.settings.auto-optimise-store = true;
+  nix.optimise.automatic = true;
   nix.settings.allowed-users = [ "@wheel" ];
   nix.daemonCPUSchedPolicy = "idle";
   nix.daemonIOSchedClass = "idle";

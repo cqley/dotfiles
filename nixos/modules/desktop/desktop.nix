@@ -66,6 +66,11 @@ in
     monospace = [ "Courier Prime" ];
   };
 
+  boot.kernel.sysctl = {
+    "vm.swappiness" = 180;
+    "vm.page-cluster" = 0;
+  };
+
   environment.sessionVariables = {
     XCURSOR_THEME = "macOS";
     XCURSOR_SIZE = "20";
@@ -78,14 +83,19 @@ in
     (pkgs.writeShellScriptBin "session" ''
       f=~/.local/state/session
       if [ -z "$1" ]; then
-        s=$(cat "$f" 2>/dev/null)
-        [ -n "$WAYLAND_DISPLAY" ] && { echo "''${s:-default}"; exit; }
-        command -v "hyprland-$s" >/dev/null && exec "hyprland-$s"
-        exec start-hyprland
+        [ -n "$WAYLAND_DISPLAY" ] && { s=$(cat "$f" 2>/dev/null); echo "''${s:-default}"; exit; }
+        while :; do
+          rm -f "$f.next"
+          s=$(cat "$f" 2>/dev/null)
+          if command -v "hyprland-$s" >/dev/null; then "hyprland-$s"; else start-hyprland; fi
+          [ -f "$f.next" ] || exit 0
+        done
       fi
       [ "$1" = default ] || command -v "hyprland-$1" >/dev/null || { echo "no session $1" >&2; exit 1; }
       mkdir -p ~/.local/state
       echo "$1" > "$f"
+      [ -n "$WAYLAND_DISPLAY" ] || exec session
+      touch "$f.next"
       hyprctl dispatch 'hl.dsp.exit()'
     '')
   ];

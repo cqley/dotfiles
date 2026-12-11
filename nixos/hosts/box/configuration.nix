@@ -6,6 +6,7 @@
     ./components/wireguard.nix
     ./components/wm.nix
     ./components/retro.nix
+    ./components/sleek.nix
     ./components/lucy.nix
     ../../modules/common/core.nix
     ../../modules/common/names.nix
