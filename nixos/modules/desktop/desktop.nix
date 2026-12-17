@@ -29,16 +29,21 @@ in
 
   programs.foot = {
     enable = true;
+    package = pkgs.foot.overrideAttrs (old: {
+      patches = (old.patches or [ ]) ++ [ ./foot.patch ];
+    });
     settings = {
       main = {
         font = "Courier Prime:size=12";
         pad = "6x6";
+        ruled = "0.45";
       };
       cursor = {
         style = "beam";
         blink = "yes";
         blink-rate = 1000;
       };
+      key-bindings.ruled-toggle = "Control+Shift+l";
     };
   };
 
