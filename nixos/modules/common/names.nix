@@ -12,6 +12,7 @@ let
     aiostreams = 8095;
     jellyfin = 8096;
     vault = 8097;
+    watch = 8098;
   };
 in
 {

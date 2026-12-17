@@ -102,7 +102,7 @@ in
         nativeBuildInputs = [ pkgs.go ];
         buildPhase = ''
           export HOME=$TMPDIR GOCACHE=$TMPDIR/cache GOPATH=$TMPDIR/go GOTOOLCHAIN=local CGO_ENABLED=0
-          go build -o ${name} main.go
+          go build -trimpath -o ${name} main.go
         '';
         installPhase = "install -Dm755 ${name} $out/bin/${name}";
       };
@@ -111,7 +111,6 @@ in
     network.services = lib.mapAttrs (_: s: s // { group = "system"; }) {
       nginx.link = "https://1f2t.org/";
       sshd = { };
-      fail2ban = { };
       wireguard.units = [ "wireguard-wg0.service" ];
       syncthing.data.public = "/home/cat/public";
     } // {

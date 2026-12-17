@@ -1,0 +1,109 @@
+.wrap {
+  max-width: 52rem;
+  margin: 2rem auto 4rem;
+  padding: 0 1rem;
+}
+
+input#find {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: .3rem 0;
+  background: none;
+  width: 100%;
+}
+
+h2 {
+  font-size: 1rem;
+  font-weight: normal;
+  color: var(--dim);
+  margin: 2rem 0 .8rem;
+}
+
+.grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 1.2rem 1rem;
+}
+
+.grid a {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+}
+
+.grid img, .grid .blank {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: var(--line);
+}
+
+.meta {
+  display: flex;
+  gap: 1.5rem;
+  margin: 1.5rem 0 2rem;
+}
+
+.meta img {
+  width: 9rem;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  flex: none;
+}
+
+.meta h1 {
+  font-size: 1.6rem;
+  margin: 0 0 .3rem;
+}
+
+.meta p {
+  margin: 0 0 .8rem;
+}
+
+.seasons a {
+  margin-right: .9rem;
+  color: var(--dim);
+}
+
+.seasons a.on {
+  color: var(--fg);
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.list li {
+  padding: .15rem 0;
+}
+
+.list .seen a {
+  color: var(--dim);
+}
+
+.streams li {
+  padding: .5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.streams .raw {
+  float: right;
+  color: var(--dim);
+}
+
+.streams p {
+  margin: .2rem 0 0;
+  white-space: pre-line;
+  font-size: .85rem;
+}
+
+@media (max-width: 30rem) {
+  .meta img {
+    width: 6rem;
+  }
+}

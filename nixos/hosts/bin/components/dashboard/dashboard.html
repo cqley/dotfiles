@@ -78,7 +78,6 @@ a.chip.bad:hover,a.chip.bad:focus-visible{color:var(--err);}
 <h2>logins</h2>
 <div class="stats">
   <div class="stat"><div class="label">failed today</div><div class="value" id="failed">-</div></div>
-  <div class="stat"><div class="label">banned now</div><div class="value" id="banned">-</div></div>
 </div>
 <details class="events"><summary id="count">last logins</summary><div id="logins"></div></details>
 
@@ -144,7 +143,6 @@ function renderLogins(l){
     [['dot',''],['n',x.name],['w',x.ip||''],['d',x.seen?ago(x.seen):'never']]
   )));
   document.getElementById('failed').textContent=l.failed.today+' from '+l.failed.ips+' ips';
-  document.getElementById('banned').textContent=l.banned;
   const lg=document.getElementById('logins');
   lg.replaceChildren(...l.events.map(x=>{
     const bad=x.kind==='doas'&&x.what==='failed';

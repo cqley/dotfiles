@@ -33,18 +33,15 @@ index f8e99df..1139301 100644
      struct config_font_list fonts[4];
      struct font_size_adjustment font_size_adjustment;
 diff --git a/input.c b/input.c
-index f6ba9de..7818134 100644
+index f6ba9de..c4f0dbf 100644
 --- a/input.c
 +++ b/input.c
-@@ -505,6 +505,13 @@ execute_binding(struct seat *seat, struct terminal *term,
+@@ -505,6 +505,10 @@ execute_binding(struct seat *seat, struct terminal *term,
          term_theme_toggle(term);
          return true;
  
 +    case BIND_ACTION_RULED_TOGGLE:
-+        term->ruled = !term->ruled;
-+        term_damage_view(term);
-+        term_damage_margins(term);
-+        render_refresh(term);
++        term_ruled_toggle(term);
 +        return true;
 +
      case BIND_ACTION_SELECT_BEGIN:
@@ -71,8 +68,28 @@ index 4d40a66..1258c27 100644
      BIND_ACTION_COUNT = BIND_ACTION_SELECT_ROW + 1,
  };
  
+diff --git a/osc.c b/osc.c
+index 05281d0..530db96 100644
+--- a/osc.c
++++ b/osc.c
+@@ -1458,6 +1458,7 @@ osc_dispatch(struct terminal *term)
+         case 10:
+             term->colors.fg = color;
+             term_damage_color(term, COLOR_DEFAULT, 0);
++            term_damage_margins(term);
+             break;
+ 
+         case 11:
+@@ -1559,6 +1560,7 @@ osc_dispatch(struct terminal *term)
+         const struct color_theme *theme = term_theme_get(term);
+         term->colors.fg = theme->fg;
+         term_damage_color(term, COLOR_DEFAULT, 0);
++        term_damage_margins(term);
+         break;
+ 
+     case 111: { /* Reset default text background color */
 diff --git a/render.c b/render.c
-index 2bc4414..3f1020c 100644
+index 2bc4414..6503032 100644
 --- a/render.c
 +++ b/render.c
 @@ -692,6 +692,22 @@ draw_cursor(const struct terminal *term, const struct cell *cell,
@@ -116,7 +133,7 @@ index 2bc4414..3f1020c 100644
      if (cell->attrs.blink && term->blink.fd < 0) {
          /* TODO: use a custom lock for this? */
          mtx_lock(&term->render.workers.lock);
-@@ -1277,6 +1304,26 @@ render_margin(struct terminal *term, struct buffer *buf,
+@@ -1277,6 +1304,23 @@ render_margin(struct terminal *term, struct buffer *buf,
               term->margins.right, line_count * term->cell_height},
      });
  
@@ -127,12 +144,9 @@ index 2bc4414..3f1020c 100644
 +        for (int y = term->margins.top % term->cell_height - thick;
 +             y < term->height; y += term->cell_height)
 +        {
-+            if (y < 0)
-+                continue;
-+
 +            const bool outside = y < term->margins.top || y >= bmargin;
 +            pixman_image_fill_rectangles(
-+                PIXMAN_OP_SRC, buf->pix[0], &line, 2,
++                PIXMAN_OP_SRC, buf->pix[0], &line, outside ? 1 : 2,
 +                (pixman_rectangle16_t[]){
 +                    {0, y, outside ? term->width : term->margins.left, thick},
 +                    {rmargin, y, term->margins.right, thick},
@@ -144,19 +158,83 @@ index 2bc4414..3f1020c 100644
          render_urgency(term, buf);
  
 diff --git a/terminal.c b/terminal.c
-index beee1f9..198c719 100644
+index beee1f9..d2356ad 100644
 --- a/terminal.c
 +++ b/terminal.c
-@@ -1306,6 +1306,7 @@ term_init(const struct config *conf, struct fdm *fdm, struct reaper *reaper,
+@@ -1168,6 +1168,63 @@ static void fdm_client_terminated(
+ 
+ static const int PTY_OPEN_FLAGS = O_RDWR | O_NOCTTY;
+ 
++static bool
++ruled_path(char *path, size_t size, bool create)
++{
++    const char *state = getenv("XDG_STATE_HOME");
++    const char *home = getenv("HOME");
++    int len;
++
++    if (state != NULL && state[0] == '/')
++        len = snprintf(path, size, "%s/foot/ruled", state);
++    else if (home != NULL && home[0] == '/')
++        len = snprintf(path, size, "%s/.local/state/foot/ruled", home);
++    else
++        return false;
++
++    if (len < 0 || (size_t)len >= size)
++        return false;
++
++    if (create) {
++        for (char *p = strchr(path + 1, '/'); p != NULL; p = strchr(p + 1, '/')) {
++            *p = '\0';
++            mkdir(path, 0700);
++            *p = '/';
++        }
++    }
++
++    return true;
++}
++
++static bool
++term_ruled_load(void)
++{
++    char path[PATH_MAX];
++    return ruled_path(path, sizeof(path), false) && access(path, F_OK) == 0;
++}
++
++void
++term_ruled_toggle(struct terminal *term)
++{
++    term->ruled = !term->ruled;
++    term_damage_view(term);
++    term_damage_margins(term);
++    render_refresh(term);
++
++    char path[PATH_MAX];
++    if (!ruled_path(path, sizeof(path), term->ruled))
++        return;
++
++    if (term->ruled) {
++        int fd = open(path, O_WRONLY | O_CREAT | O_CLOEXEC, 0600);
++        if (fd < 0)
++            LOG_ERRNO("%s: failed to create", path);
++        else
++            close(fd);
++    } else if (unlink(path) < 0 && errno != ENOENT)
++        LOG_ERRNO("%s: failed to remove", path);
++}
++
+ struct terminal *
+ term_init(const struct config *conf, struct fdm *fdm, struct reaper *reaper,
+           struct wayland *wayl, const char *foot_exe, const char *cwd,
+@@ -1306,6 +1363,7 @@ term_init(const struct config *conf, struct fdm *fdm, struct reaper *reaper,
          .auto_margin = true,
          .window_title_stack = tll_init(),
          .scale = 1.,
-+        .ruled = true,
++        .ruled = term_ruled_load(),
          .scale_before_unmap = -1,
          .flash = {.fd = flash_fd},
          .blink = {.fd = -1},
 diff --git a/terminal.h b/terminal.h
-index 32145ca..d79a510 100644
+index 32145ca..2a2a339 100644
 --- a/terminal.h
 +++ b/terminal.h
 @@ -569,6 +569,7 @@ struct terminal {
@@ -167,3 +245,11 @@ index 32145ca..d79a510 100644
      float scale_before_unmap;  /* Last scaling factor used */
      int width;  /* pixels */
      int height; /* pixels */
+@@ -993,6 +994,7 @@ void term_send_size_notification(struct terminal *term);
+ void term_theme_switch_to_dark(struct terminal *term);
+ void term_theme_switch_to_light(struct terminal *term);
+ void term_theme_toggle(struct terminal *term);
++void term_ruled_toggle(struct terminal *term);
+ const struct color_theme *term_theme_get(const struct terminal *term);
+ 
+ static inline void term_reset_grapheme_state(struct terminal *term)

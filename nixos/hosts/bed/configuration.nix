@@ -1,7 +1,7 @@
-{ config, pkgs, pkgs-unstable, ... }:
+{ pkgs, pkgs-unstable, ... }:
 
 {
-  imports = [ 
+  imports = [
     ./hardware-configuration.nix
     ./components/wireguard.nix
     ./components/wm.nix
@@ -19,7 +19,7 @@
     ../../modules/desktop/espanso.nix
     ../../modules/desktop/helium.nix
   ];
-  
+
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = pkgs.linuxPackages_latest;
@@ -27,7 +27,7 @@
 
   services.getty.autologinUser = "cat";
   services.fstrim.enable = true;
-  
+
   networking.hostName = "bed";
 
   hardware.graphics = {
@@ -53,7 +53,7 @@
     group = "root";
     capabilities = "cap_sys_admin+ep";
     source = "${pkgs.gpu-screen-recorder}/bin/gsr-kms-server";
-};
+  };
 
   services.udev.extraRules = ''KERNEL=="uinput", MODE="0660", GROUP="uinput", OPTIONS+="static_node=uinput"'';
   services.tlp.enable = true;
@@ -83,7 +83,6 @@
       };
     };
   };
-
 
   users.users.cat.extraGroups = [ "video" "input" "uinput" ];
 
@@ -118,5 +117,4 @@
     noto-fonts-color-emoji
     nerd-fonts.jetbrains-mono
   ];
-  
 }

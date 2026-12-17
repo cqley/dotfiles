@@ -8,6 +8,29 @@ let
     gtk-cursor-theme-size=20
     gtk-font-name=${font}
   '' + lib.optionalString theme "gtk-theme-name=adw-gtk3-dark\n";
+  mpvlink = pkgs.symlinkJoin {
+    name = "mpvlink";
+    paths = [
+      (pkgs.writeShellApplication {
+        name = "mpvlink";
+        runtimeInputs = [ pkgs.mpv ];
+        text = ''
+          u=$(printf '%b' "$(printf '%s' "''${1#mpv:}" | sed 's/\\/\\\\/g; s/%/\\x/g')")
+          case $u in
+            https://watch.bin/play/*|http://10.0.0.1:8098/play/*) exec mpv --no-ytdl --force-window=immediate --save-position-on-quit -- "$u" ;;
+          esac
+          exit 1
+        '';
+      })
+      (pkgs.makeDesktopItem {
+        name = "mpvlink";
+        desktopName = "mpv link";
+        exec = "mpvlink %u";
+        noDisplay = true;
+        mimeTypes = [ "x-scheme-handler/mpv" ];
+      })
+    ];
+  };
 in
 {
   programs.fish = {
@@ -18,14 +41,16 @@ in
     '';
     loginShellInit = ''
       if test -z "$DISPLAY" -a (tty) = /dev/tty1
-          exec session
+          lucy
       end
     '';
   };
 
   xdg.mime.defaultApplications = lib.genAttrs (map (t: "image/${t}") [
     "avif" "bmp" "gif" "heif" "jpeg" "jpg" "jxl" "pjpeg" "png" "qoi" "svg+xml" "tiff" "tiff-fx" "webp" "x-bmp" "x-farbfeld" "x-png"
-  ]) (_: "imv.desktop");
+  ]) (_: "imv.desktop") // {
+    "x-scheme-handler/mpv" = "mpvlink.desktop";
+  };
 
   programs.foot = {
     enable = true;
@@ -36,6 +61,7 @@ in
       main = {
         font = "Courier Prime:size=12";
         pad = "6x6";
+        resize-by-cells = "no";
         ruled = "0.45";
       };
       cursor = {
@@ -103,6 +129,7 @@ in
   environment.systemPackages = [
     pkgs.adw-gtk3
     pkgs.apple-cursor
+    mpvlink
     (pkgs.writeShellScriptBin "session" ''
       f=~/.local/state/session
       if [ -z "$1" ]; then

@@ -43,7 +43,6 @@ today=$(journalctl -u sshd -S today -q --no-pager -o cat)
 conns=$(grep -c '^Connection from ' <<< "$today" || true)
 okays=$(grep -c '^Accepted publickey' <<< "$today" || true)
 ips=$(awk '/^Connection from / { print $3 }' <<< "$today" | sort -u | wc -l)
-banned=$(journalctl -u fail2ban -S -30d -q --no-pager -o cat | awk '{ for (i = 1; i < NF; i++) { if ($i == "Unban") delete b[$(i + 1)]; else if ($i == "Ban") b[$(i + 1)] = 1 } } END { n = 0; for (x in b) n++; print n }')
 
 devices=$(join <(wg show wg0 allowed-ips | sort) <(join <(wg show wg0 endpoints | sort) <(wg show wg0 latest-handshakes | sort)) |
   while read -r key allowed endpoint seen; do
@@ -56,13 +55,12 @@ devices=$(join <(wg show wg0 allowed-ips | sort) <(join <(wg show wg0 endpoints 
   done)
 
 jq -n --arg events "$events" --arg devices "$devices" \
-  --argjson conns "$conns" --argjson okays "$okays" --argjson ips "$ips" --argjson banned "$banned" '
+  --argjson conns "$conns" --argjson okays "$okays" --argjson ips "$ips" '
   def rows($s): $s | split("\n") | map(select(length > 0) | split("\t"));
   {
     generated: now | floor,
     events: rows($events) | map({ t: (.[0] | tonumber), kind: .[1], user: .[2], what: .[3], ip: .[4] }),
     failed: { today: ($conns - $okays), ips: $ips },
-    banned: $banned,
     devices: rows($devices) | map({ name: .[0], ip: (if .[1] == "(none)" then null else .[1] end), seen: (.[2] | tonumber) })
   }' > /var/lib/dash/logins.json.part
 mv /var/lib/dash/logins.json.part /var/lib/dash/logins.json

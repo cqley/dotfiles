@@ -1,7 +1,7 @@
-{ config, lib, pkgs, pkgs-unstable, ... }:
+{ config, pkgs, pkgs-unstable, ... }:
 
 {
-  imports = [ 
+  imports = [
     ./hardware-configuration.nix
     ./components/wireguard.nix
     ./components/wm.nix
@@ -22,7 +22,7 @@
     ../../modules/desktop/helium.nix
     ../../modules/desktop/mc.nix
   ];
-  
+
   boot.loader.grub = {
     enable = true;
     device = "/dev/nvme0n1";
@@ -35,7 +35,7 @@
 
   services.getty.autologinUser = "cat";
   services.fstrim.enable = true;
-  
+
   networking.hostName = "box";
 
   hardware.graphics = {
@@ -65,7 +65,7 @@
     group = "root";
     capabilities = "cap_sys_admin+ep";
     source = "${pkgs.gpu-screen-recorder}/bin/gsr-kms-server";
-};
+  };
 
   services.udisks2.enable = true;
   programs.hyprland.enable = true;
@@ -106,7 +106,6 @@
     grim
     imagemagick
     imv
-    kdePackages.kdenlive
     libnotify
     libreoffice
     mpv
@@ -126,5 +125,4 @@
     noto-fonts-color-emoji
     nerd-fonts.jetbrains-mono
   ];
-
 }

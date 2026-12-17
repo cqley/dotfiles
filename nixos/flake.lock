@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795362976,
-        "narHash": "sha256-Cjl2lIBHdYQ4g+bgBzvqG+nf38PrtHjXLizX1h1BwII=",
+        "lastModified": 1796910158,
+        "narHash": "sha256-2NkKnliVpp60sgF4/u5adZOU20A3Jfz0x4WuoxfxR7w=",
         "owner": "oxcl",
         "repo": "nix-flake-helium-browser",
-        "rev": "327481322b1caec55b8facf4fd8f5a78eb619263",
+        "rev": "8d7d83c3a3f3ba0b810a211f33664d6e49f4d412",
         "type": "github"
       },
       "original": {
@@ -46,11 +46,11 @@
         "sswc": "sswc_2"
       },
       "locked": {
-        "lastModified": 1796804095,
-        "narHash": "sha256-Q1Q0yi9of/iB/o8Rr+aqkqlpYW2HYHXsTAKrwRXEzQQ=",
+        "lastModified": 1797431258,
+        "narHash": "sha256-p7TYD30dKM7aAc2mYmPuSAxQA//gYLrRIeDAjNEmoG4=",
         "ref": "refs/heads/main",
-        "rev": "3d59e54732dcd9994816f2404d9db74ec8f98254",
-        "revCount": 7,
+        "rev": "276bb394e7cfd4998fc0b2e87497c146f1173c41",
+        "revCount": 32,
         "type": "git",
         "url": "https://git.1f2t.org/wayland/lucy"
       },
@@ -81,35 +81,13 @@
         "type": "github"
       }
     },
-    "neu_2": {
-      "inputs": {
-        "nixpkgs": [
-          "lucygit",
-          "sswc",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796340183,
-        "narHash": "sha256-xUwMnXkr/iD90gP7uh4tqzwbrjJR1U5QHugRhrVgzCE=",
-        "owner": "ricardomaps",
-        "repo": "neu-nix",
-        "rev": "beea9eec141bf65b520cd6558683e5e349606f4c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ricardomaps",
-        "repo": "neu-nix",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796288735,
-        "narHash": "sha256-T8KUB70oTLD9fjeCP0yS2gNVD4FiVTParnFUtZy42oI=",
+        "lastModified": 1797330049,
+        "narHash": "sha256-SLcNXthx/POOy9VnQ0bF5uYRz3e6WL+MZzaslFSGesA=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "dd3cfcafd3168dacca0c76edcb40f60247041ade",
+        "rev": "1a164748c5d5451df848db85587cb879247d700a",
         "type": "github"
       },
       "original": {
@@ -121,11 +99,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1795234589,
-        "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
+        "lastModified": 1797333387,
+        "narHash": "sha256-9v7b6pvlx1WyNgmmyRbquy/NZUev21epOQBK3x6jFUM=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
         "type": "github"
       },
       "original": {
@@ -165,18 +143,17 @@
     },
     "sswc_2": {
       "inputs": {
-        "neu": "neu_2",
         "nixpkgs": [
           "lucygit",
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1796804059,
-        "narHash": "sha256-Yr8l9Iu3cvBwQJUo40WB9KBSt34mBhzbSf1NRSdvuKM=",
+        "lastModified": 1797431215,
+        "narHash": "sha256-XoiW5ow1NphOyM1d62Rnz8gNeVw5De03xtioD+NrVQg=",
         "ref": "refs/heads/main",
-        "rev": "af56362290e644d9ed8bd120adde4c22dde13fb7",
-        "revCount": 9,
+        "rev": "1283dce50b1dcba1bb6f8bfb5a229851a17ab9be",
+        "revCount": 64,
         "type": "git",
         "url": "https://git.1f2t.org/wayland/sswc"
       },

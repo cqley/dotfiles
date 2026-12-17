@@ -1,0 +1,48 @@
+{{define "top"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>pineapple</title>
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/static/watch.css">
+<script src="/assets/theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav"><a href="/">watch</a></nav>
+{{end}}
+
+{{define "end"}}</div>
+</body>
+</html>
+{{end}}
+
+{{define "grid"}}<ul class="grid">{{range .}}<li><a href="/t/{{.Type}}/{{path .ID}}">{{with img .Poster}}<img src="{{.}}" alt="" loading="lazy">{{else}}<span class="blank"></span>{{end}}<span>{{.Name}}</span><span class="dim">{{.Year}}</span></a></li>{{end}}</ul>{{end}}
+
+{{define "head"}}<div class="meta">{{with img .Meta.Poster}}<img src="{{.}}" alt="">{{end}}<div><h1><a href="/t/{{.Meta.Type}}/{{path .Meta.ID}}">{{.Meta.Name}}</a></h1><p class="dim">{{.Meta.Year}}{{with .Label}} · {{.}}{{end}}</p>{{if not .Label}}<p>{{.Meta.Text}}</p>{{end}}</div></div>{{end}}
+
+{{define "home"}}{{template "top" .}}
+<form><input id="find" name="q" value="{{.Q}}" placeholder="find" autocomplete="off" spellcheck="false" autofocus></form>
+{{with .Err}}<p class="dim">{{.}}</p>{{end}}
+{{if .Q}}{{with .Movies}}<h2>movies</h2>{{template "grid" .}}{{end}}{{with .Shows}}<h2>shows</h2>{{template "grid" .}}{{end}}{{if not (or .Movies .Shows .Err)}}<p class="dim">nothing.</p>{{end}}
+{{else}}{{with .Recent}}<h2>recent</h2><ul class="grid">{{range .}}<li><a href="/t/{{.Type}}/{{path .ID}}{{if .Label}}?s={{.Season}}{{end}}">{{with img .Poster}}<img src="{{.}}" alt="" loading="lazy">{{else}}<span class="blank"></span>{{end}}<span>{{.Name}}</span><span class="dim">{{.Label}}</span></a></li>{{end}}</ul>{{end}}{{end}}
+{{template "end"}}{{end}}
+
+{{define "show"}}{{template "top" .}}
+{{template "head" .}}
+{{if gt (len .Seasons) 1}}<p class="seasons">{{range .Seasons}}<a href="?s={{.}}"{{if eq . $.Season}} class="on"{{end}}>{{if eq . 0}}extra{{else}}{{.}}{{end}}</a>{{end}}</p>{{end}}
+<ol class="list">{{range .Episodes}}<li{{if index $.Seen .ID}} class="seen"{{end}}><a href="/s/{{path $.Meta.ID}}/{{path .ID}}"><span class="dim">{{.Episode}}</span> {{.Name}}</a></li>{{end}}</ol>
+{{template "end"}}{{end}}
+
+{{define "streams"}}{{template "top" .}}
+{{template "head" .}}
+{{with .Err}}<p class="dim">{{.}}</p>{{end}}
+<ul class="list streams">{{range .Streams}}<li><a href="{{.Play}}">{{.Name}}</a><a href="{{.Raw}}" class="raw">url</a><p class="dim">{{.Text}}</p></li>{{else}}{{if not .Err}}<li class="dim">nothing.</li>{{end}}{{end}}</ul>
+{{with .Others}}<details><summary class="dim">more ({{len .}})</summary><ul class="list streams">{{range .}}<li><a href="{{.Play}}">{{.Name}}</a><a href="{{.Raw}}" class="raw">url</a><p class="dim">{{.Text}}</p></li>{{end}}</ul></details>{{end}}
+{{template "end"}}{{end}}
+
+{{define "no"}}{{template "top" .}}
+<p class="dim">no.</p>
+{{template "end"}}{{end}}

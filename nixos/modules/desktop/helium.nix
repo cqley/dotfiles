@@ -1,12 +1,12 @@
 { config, lib, pkgs, inputs, ... }:
 
 let
-  version = "0.22.4.1";
+  version = "0.23.3.1";
   package = inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.helium.overrideAttrs (old: {
     inherit version;
     src = pkgs.fetchurl {
       url = "https://github.com/imputnet/helium-linux/releases/download/${version}/helium-bin_${version}-1_amd64.deb";
-      hash = "sha256-78vTqSQsaXs0t5OWxSKXA407n0L+23kOpLS+n/EbuKk=";
+      hash = "sha256-Mz3ntQSCLA7X5umDcWdw0e6mgSIarz8VTS5tJjWZX8o=";
     };
     postFixup = (old.postFixup or "") + ''
       mv $out/bin/helium $out/bin/.helium-lucy
@@ -58,6 +58,7 @@ in
         "ublock-badware"
         "ublock-cookies-adguard"
         "ublock-cookies-easylist"
+        "ublock-experimental"
         "ublock-filters"
         "ublock-privacy"
         "ublock-quick-fixes"
@@ -65,6 +66,10 @@ in
         "urlhaus-1"
         "user-filters"
       ];
+      AutoLaunchProtocolsFromOrigins = [{
+        protocol = "mpv";
+        allowed_origins = [ "https://watch.bin" "http://10.0.0.1:8098" ];
+      }];
       AutofillAddressEnabled = false;
       AutofillCreditCardEnabled = false;
       DefaultSearchProviderEnabled = true;

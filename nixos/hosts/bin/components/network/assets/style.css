@@ -83,30 +83,6 @@ td.d {
   padding-right: 1.2rem;
 }
 
-.contact {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.contact tr {
-  border-bottom: 1px solid var(--line);
-}
-
-.contact tr:last-child {
-  border-bottom: none;
-}
-
-.contact td {
-  padding: .6rem 0;
-  vertical-align: top;
-}
-
-.contact td:first-child {
-  color: var(--dim);
-  width: 8rem;
-  padding-right: 1.2rem;
-}
-
 .nav {
   margin-bottom: 3rem;
 }

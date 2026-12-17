@@ -64,6 +64,10 @@ in
     };
   };
 
+  services.nginx.appendHttpConfig = ''
+    limit_req_zone $binary_remote_addr zone=musiclogin:1m rate=5r/m;
+  '';
+
   environment.systemPackages = [
     pkgs.ffmpeg
     pkgs.deno
@@ -94,7 +98,7 @@ in
         -P /var/lib/navidrome/music \
         "https://www.youtube.com/playlist?list=${podcast.list}" 2>&1); then
         printf '%s\n' "$out"
-        if printf '%s\n' "$out" | grep '^ERROR' | grep -qv 'Private video'; then exit 1; fi
+        if printf '%s\n' "$out" | grep '^ERROR' | grep -qvE 'Private video|removed by the uploader'; then exit 1; fi
         exit 0
       fi
       printf '%s\n' "$out"
@@ -106,6 +110,19 @@ in
     };
     startAt = "hourly";
   }) podcasts // {
+    navidromekey = bin.secret "navidromekey" "[ -s key ] || gen 32 > key";
+    navidrome = {
+      requires = [ "navidromekey.service" ];
+      after = [ "navidromekey.service" ];
+      serviceConfig = {
+        ExecStart = lib.mkForce (pkgs.writeShellScript "navidrome" ''
+          ND_PASSWORDENCRYPTIONKEY=$(< "$CREDENTIALS_DIRECTORY/key") exec ${lib.getExe config.services.navidrome.finalPackage} --configfile ${(pkgs.formats.json { }).generate "navidrome.json" config.services.navidrome.settings}
+        '');
+        LoadCredential = [ "key:/var/lib/navidromekey/key" ];
+        IPAddressAllow = [ "localhost" ];
+        IPAddressDeny = bin.outside;
+      };
+    };
     downloader = {
       wantedBy = [ "multi-user.target" ];
       requires = [ "downloader.socket" ];
@@ -133,6 +150,13 @@ in
     forceSSL = true;
     enableACME = true;
     locations."/".proxyPass = "http://127.0.0.1:4533";
+    locations."= /auth/login" = {
+      proxyPass = "http://127.0.0.1:4533";
+      extraConfig = ''
+        limit_req zone=musiclogin burst=5 nodelay;
+        limit_req_status 429;
+      '';
+    };
     locations."/assets/".alias = "/etc/assets/";
   };
 
