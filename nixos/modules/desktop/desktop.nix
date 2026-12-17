@@ -47,6 +47,24 @@ in
     };
   };
 
+  environment.etc."mpv/input.conf".text = ''
+    h seek -5 exact
+    l seek 5 exact
+    LEFT seek -5 exact
+    RIGHT seek 5 exact
+    H seek -60
+    L seek 60
+    j add volume -2
+    k add volume 2
+    s cycle sub
+    S cycle sub down
+    a cycle audio
+    i seek 85
+    p screenshot
+    q quit-watch-later
+    TAB script-binding select/menu
+  '';
+
   environment.etc."xdg/gtk-3.0/settings.ini".text = gtk true;
   environment.etc."xdg/gtk-4.0/settings.ini".text = gtk false;
 
