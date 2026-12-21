@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
   font = "Libertinus Serif 11";
@@ -51,6 +51,8 @@ in
   ]) (_: "imv.desktop") // {
     "x-scheme-handler/mpv" = "mpvlink.desktop";
   };
+
+  services.graphical-desktop.enable = true;
 
   programs.foot = {
     enable = true;
@@ -130,24 +132,6 @@ in
     pkgs.adw-gtk3
     pkgs.apple-cursor
     mpvlink
-    (pkgs.writeShellScriptBin "session" ''
-      f=~/.local/state/session
-      if [ -z "$1" ]; then
-        [ -n "$WAYLAND_DISPLAY" ] && { s=$(cat "$f" 2>/dev/null); echo "''${s:-default}"; exit; }
-        while :; do
-          rm -f "$f.next"
-          s=$(cat "$f" 2>/dev/null)
-          if command -v "hyprland-$s" >/dev/null; then "hyprland-$s"; else start-hyprland; fi
-          [ -f "$f.next" ] || exit 0
-        done
-      fi
-      [ "$1" = default ] || command -v "hyprland-$1" >/dev/null || { echo "no session $1" >&2; exit 1; }
-      mkdir -p ~/.local/state
-      echo "$1" > "$f"
-      [ -n "$WAYLAND_DISPLAY" ] || exec session
-      touch "$f.next"
-      hyprctl dispatch 'hl.dsp.exit()'
-    '')
   ];
 
   home.files.".icons/macOS".source = "${pkgs.apple-cursor}/share/icons/macOS";
@@ -158,9 +142,4 @@ in
     Comment=Default Cursor Theme
     Inherits=macOS
   '';
-
-  home.files.".config/hypr/.luarc.json".text = builtins.toJSON {
-    diagnostics.globals = [ "hl" ];
-    workspace.library = [ "${config.programs.hyprland.package}/share/hypr/stubs" ];
-  };
 }

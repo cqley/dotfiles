@@ -4,7 +4,6 @@
   imports = [
     ./hardware-configuration.nix
     ./components/wireguard.nix
-    ./components/wm.nix
     ./components/lucy.nix
     ../../modules/common/core.nix
     ../../modules/common/names.nix
@@ -59,7 +58,6 @@
   services.tlp.enable = true;
   services.udisks2.enable = true;
   services.upower.enable = true;
-  programs.hyprland.enable = true;
   programs.dconf.enable = true;
   programs.steam.enable = true;
   programs.steam.extraCompatPackages = with pkgs; [

@@ -4,9 +4,6 @@
   imports = [
     ./hardware-configuration.nix
     ./components/wireguard.nix
-    ./components/wm.nix
-    ./components/retro.nix
-    ./components/sleek.nix
     ./components/lucy.nix
     ../../modules/common/core.nix
     ../../modules/common/names.nix
@@ -68,7 +65,6 @@
   };
 
   services.udisks2.enable = true;
-  programs.hyprland.enable = true;
 
   programs.dconf.enable = true;
   programs.steam.enable = true;

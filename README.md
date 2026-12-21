@@ -9,7 +9,7 @@
 #
 
 - operating system: https://nixos.org/
-- window manager: https://hypr.land/
+- window manager: https://git.1f2t.org/wayland/lucy
 
 #
 
