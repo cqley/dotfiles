@@ -1,16 +1,17 @@
 diff --git a/config.c b/config.c
-index 221258d..73008fa 100644
+index 221258d..23bd6cc 100644
 --- a/config.c
 +++ b/config.c
-@@ -186,6 +186,7 @@ static const char *const binding_action_map[] = {
+@@ -186,6 +186,8 @@ static const char *const binding_action_map[] = {
      [BIND_ACTION_THEME_SWITCH_DARK] = "color-theme-switch-dark",
      [BIND_ACTION_THEME_SWITCH_LIGHT] = "color-theme-switch-light",
      [BIND_ACTION_THEME_TOGGLE] = "color-theme-toggle",
 +    [BIND_ACTION_RULED_TOGGLE] = "ruled-toggle",
++    [BIND_ACTION_RULED_DASHED_TOGGLE] = "ruled-dashed-toggle",
  
      /* Mouse-specific actions */
      [BIND_ACTION_SCROLLBACK_UP_MOUSE] = "scrollback-up-mouse",
-@@ -1171,6 +1172,9 @@ parse_section_main(struct context *ctx)
+@@ -1171,6 +1173,9 @@ parse_section_main(struct context *ctx)
      else if (streq(key, "gamma-correct-blending"))
          return value_to_bool(ctx, &conf->gamma_correct);
  
@@ -33,38 +34,43 @@ index f8e99df..1139301 100644
      struct config_font_list fonts[4];
      struct font_size_adjustment font_size_adjustment;
 diff --git a/input.c b/input.c
-index f6ba9de..c4f0dbf 100644
+index f6ba9de..96cb0d9 100644
 --- a/input.c
 +++ b/input.c
-@@ -505,6 +505,10 @@ execute_binding(struct seat *seat, struct terminal *term,
+@@ -505,6 +505,14 @@ execute_binding(struct seat *seat, struct terminal *term,
          term_theme_toggle(term);
          return true;
  
 +    case BIND_ACTION_RULED_TOGGLE:
-+        term_ruled_toggle(term);
++        term_ruled_toggle(term, RULED_SOLID);
++        return true;
++
++    case BIND_ACTION_RULED_DASHED_TOGGLE:
++        term_ruled_toggle(term, RULED_DASHED);
 +        return true;
 +
      case BIND_ACTION_SELECT_BEGIN:
          selection_start(
              term, seat->mouse.col, seat->mouse.row, SELECTION_CHAR_WISE, false);
 diff --git a/key-binding.h b/key-binding.h
-index 4d40a66..1258c27 100644
+index 4d40a66..ffbf1fe 100644
 --- a/key-binding.h
 +++ b/key-binding.h
-@@ -46,6 +46,7 @@ enum bind_action_normal {
+@@ -46,6 +46,8 @@ enum bind_action_normal {
      BIND_ACTION_THEME_SWITCH_DARK,
      BIND_ACTION_THEME_SWITCH_LIGHT,
      BIND_ACTION_THEME_TOGGLE,
 +    BIND_ACTION_RULED_TOGGLE,
++    BIND_ACTION_RULED_DASHED_TOGGLE,
  
      /* Mouse specific actions - i.e. they require a mouse coordinate */
      BIND_ACTION_SCROLLBACK_UP_MOUSE,
-@@ -59,7 +60,7 @@ enum bind_action_normal {
+@@ -59,7 +61,7 @@ enum bind_action_normal {
      BIND_ACTION_SELECT_QUOTE,
      BIND_ACTION_SELECT_ROW,
  
 -    BIND_ACTION_KEY_COUNT = BIND_ACTION_THEME_TOGGLE + 1,
-+    BIND_ACTION_KEY_COUNT = BIND_ACTION_RULED_TOGGLE + 1,
++    BIND_ACTION_KEY_COUNT = BIND_ACTION_RULED_DASHED_TOGGLE + 1,
      BIND_ACTION_COUNT = BIND_ACTION_SELECT_ROW + 1,
  };
  
@@ -89,10 +95,10 @@ index 05281d0..530db96 100644
  
      case 111: { /* Reset default text background color */
 diff --git a/render.c b/render.c
-index 2bc4414..6503032 100644
+index 2bc4414..3aed1df 100644
 --- a/render.c
 +++ b/render.c
-@@ -692,6 +692,22 @@ draw_cursor(const struct terminal *term, const struct cell *cell,
+@@ -692,6 +692,40 @@ draw_cursor(const struct terminal *term, const struct cell *cell,
      }
  }
  
@@ -112,10 +118,28 @@ index 2bc4414..6503032 100644
 +        color_blend_towards(bg, fg, 1.f / (1.f - amount)), alpha, gamma_correct);
 +}
 +
++static void
++ruled_draw(const struct terminal *term, pixman_image_t *pix,
++           const pixman_color_t *color, int thick, int x, int y, int width)
++{
++    const int period = 6 * thick;
++    const int dash = term->ruled == RULED_DASHED ? 4 * thick : period;
++    const int end = x + width;
++
++    for (int start = x - x % period; start < end; start += period) {
++        const int left = max(start, x);
++        const int right = min(start + dash, end);
++        if (left < right)
++            pixman_image_fill_rectangles(
++                PIXMAN_OP_SRC, pix, color, 1,
++                &(pixman_rectangle16_t){left, y, right - left, thick});
++    }
++}
++
  static int
  render_cell(struct terminal *term, pixman_image_t *pix,
              pixman_region32_t *damage, struct row *row, int row_no, int col,
-@@ -1033,6 +1049,17 @@ render_cell(struct terminal *term, pixman_image_t *pix,
+@@ -1033,6 +1067,15 @@ render_cell(struct terminal *term, pixman_image_t *pix,
          PIXMAN_OP_SRC, pix, &bg, 1,
          &(pixman_rectangle16_t){x, y, cell_cols * width, height});
  
@@ -124,16 +148,14 @@ index 2bc4414..6503032 100644
 +    {
 +        const int thick = ruled_thickness(term);
 +        const pixman_color_t line = ruled_color(term, alpha, gamma_correct);
-+        pixman_image_fill_rectangles(
-+            PIXMAN_OP_SRC, pix, &line, 1,
-+            &(pixman_rectangle16_t){
-+                x, y + height - thick, cell_cols * width, thick});
++        ruled_draw(term, pix, &line, thick, x, y + height - thick,
++                   cell_cols * width);
 +    }
 +
      if (cell->attrs.blink && term->blink.fd < 0) {
          /* TODO: use a custom lock for this? */
          mtx_lock(&term->render.workers.lock);
-@@ -1277,6 +1304,23 @@ render_margin(struct terminal *term, struct buffer *buf,
+@@ -1277,6 +1320,22 @@ render_margin(struct terminal *term, struct buffer *buf,
               term->margins.right, line_count * term->cell_height},
      });
  
@@ -145,12 +167,11 @@ index 2bc4414..6503032 100644
 +             y < term->height; y += term->cell_height)
 +        {
 +            const bool outside = y < term->margins.top || y >= bmargin;
-+            pixman_image_fill_rectangles(
-+                PIXMAN_OP_SRC, buf->pix[0], &line, outside ? 1 : 2,
-+                (pixman_rectangle16_t[]){
-+                    {0, y, outside ? term->width : term->margins.left, thick},
-+                    {rmargin, y, term->margins.right, thick},
-+            });
++            ruled_draw(term, buf->pix[0], &line, thick, 0, y,
++                       outside ? term->width : term->margins.left);
++            if (!outside)
++                ruled_draw(term, buf->pix[0], &line, thick, rmargin, y,
++                           term->margins.right);
 +        }
 +    }
 +
@@ -158,10 +179,10 @@ index 2bc4414..6503032 100644
          render_urgency(term, buf);
  
 diff --git a/terminal.c b/terminal.c
-index beee1f9..d2356ad 100644
+index beee1f9..f5383af 100644
 --- a/terminal.c
 +++ b/terminal.c
-@@ -1168,6 +1168,63 @@ static void fdm_client_terminated(
+@@ -1168,6 +1168,76 @@ static void fdm_client_terminated(
  
  static const int PTY_OPEN_FLAGS = O_RDWR | O_NOCTTY;
  
@@ -193,31 +214,44 @@ index beee1f9..d2356ad 100644
 +    return true;
 +}
 +
-+static bool
++static enum ruled
 +term_ruled_load(void)
 +{
 +    char path[PATH_MAX];
-+    return ruled_path(path, sizeof(path), false) && access(path, F_OK) == 0;
++    if (!ruled_path(path, sizeof(path), false))
++        return RULED_OFF;
++
++    int fd = open(path, O_RDONLY | O_CLOEXEC);
++    if (fd < 0)
++        return RULED_OFF;
++
++    char style;
++    const bool dashed = read(fd, &style, 1) == 1 && style == 'd';
++    close(fd);
++    return dashed ? RULED_DASHED : RULED_SOLID;
 +}
 +
 +void
-+term_ruled_toggle(struct terminal *term)
++term_ruled_toggle(struct terminal *term, enum ruled ruled)
 +{
-+    term->ruled = !term->ruled;
++    term->ruled = term->ruled == ruled ? RULED_OFF : ruled;
 +    term_damage_view(term);
 +    term_damage_margins(term);
 +    render_refresh(term);
 +
 +    char path[PATH_MAX];
-+    if (!ruled_path(path, sizeof(path), term->ruled))
++    if (!ruled_path(path, sizeof(path), term->ruled != RULED_OFF))
 +        return;
 +
-+    if (term->ruled) {
-+        int fd = open(path, O_WRONLY | O_CREAT | O_CLOEXEC, 0600);
++    if (term->ruled != RULED_OFF) {
++        int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
 +        if (fd < 0)
 +            LOG_ERRNO("%s: failed to create", path);
-+        else
++        else {
++            if (term->ruled == RULED_DASHED && write(fd, "dashed\n", 7) != 7)
++                LOG_ERRNO("%s: failed to write", path);
 +            close(fd);
++        }
 +    } else if (unlink(path) < 0 && errno != ENOENT)
 +        LOG_ERRNO("%s: failed to remove", path);
 +}
@@ -225,7 +259,7 @@ index beee1f9..d2356ad 100644
  struct terminal *
  term_init(const struct config *conf, struct fdm *fdm, struct reaper *reaper,
            struct wayland *wayl, const char *foot_exe, const char *cwd,
-@@ -1306,6 +1363,7 @@ term_init(const struct config *conf, struct fdm *fdm, struct reaper *reaper,
+@@ -1306,6 +1376,7 @@ term_init(const struct config *conf, struct fdm *fdm, struct reaper *reaper,
          .auto_margin = true,
          .window_title_stack = tll_init(),
          .scale = 1.,
@@ -234,22 +268,31 @@ index beee1f9..d2356ad 100644
          .flash = {.fd = flash_fd},
          .blink = {.fd = -1},
 diff --git a/terminal.h b/terminal.h
-index 32145ca..2a2a339 100644
+index 32145ca..d36e38e 100644
 --- a/terminal.h
 +++ b/terminal.h
-@@ -569,6 +569,7 @@ struct terminal {
+@@ -399,6 +399,8 @@ struct colors {
+     enum which_color_theme active_theme;
+ };
+ 
++enum ruled { RULED_OFF, RULED_SOLID, RULED_DASHED };
++
+ struct terminal {
+     struct fdm *fdm;
+     struct reaper *reaper;
+@@ -569,6 +571,7 @@ struct terminal {
      } blink;
  
      float scale;
-+    bool ruled;
++    enum ruled ruled;
      float scale_before_unmap;  /* Last scaling factor used */
      int width;  /* pixels */
      int height; /* pixels */
-@@ -993,6 +994,7 @@ void term_send_size_notification(struct terminal *term);
+@@ -993,6 +996,7 @@ void term_send_size_notification(struct terminal *term);
  void term_theme_switch_to_dark(struct terminal *term);
  void term_theme_switch_to_light(struct terminal *term);
  void term_theme_toggle(struct terminal *term);
-+void term_ruled_toggle(struct terminal *term);
++void term_ruled_toggle(struct terminal *term, enum ruled ruled);
  const struct color_theme *term_theme_get(const struct terminal *term);
  
  static inline void term_reset_grapheme_state(struct terminal *term)

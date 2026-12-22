@@ -1,6 +1,22 @@
 { lib, pkgs, ... }:
 
 let
+  azuki = pkgs.runCommand "azuki" {
+    nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.fonttools ])) ];
+  } ''
+    install -d $out/share/fonts/truetype
+    python3 - <<'EOF'
+    import os
+    from fontTools.ttLib import TTFont
+    for name in ("azuki.ttf", "azukiB.ttf"):
+        font = TTFont("${pkgs.azuki}/share/fonts/truetype/" + name)
+        glyf = font["glyf"]
+        for table in font["cmap"].tables:
+            if table.isUnicode():
+                table.cmap = {c: g for c, g in table.cmap.items() if chr(c).isspace() or glyf[g].numberOfContours != 0}
+        font.save(os.environ["out"] + "/share/fonts/truetype/" + name)
+    EOF
+  '';
   deserted = pkgs.stdenv.mkDerivation {
     pname = "deserted";
     version = "0-unstable-2022-12-26";
@@ -77,7 +93,8 @@ in
     });
     settings = {
       main = {
-        font = "deserted:pixelsize=16, Courier Prime:pixelsize=16";
+        font = "azuki_font:pixelsize=17, Courier Prime:pixelsize=16";
+        font-bold = "azukifontB:pixelsize=17, Courier Prime:bold:pixelsize=16";
         pad = "6x1";
         resize-by-cells = "no";
         ruled = "0.45";
@@ -87,7 +104,10 @@ in
         blink = "yes";
         blink-rate = 1000;
       };
-      key-bindings.ruled-toggle = "Control+Shift+l";
+      key-bindings = {
+        ruled-toggle = "Control+Shift+l";
+        ruled-dashed-toggle = "Control+Shift+d";
+      };
     };
   };
 
@@ -127,7 +147,7 @@ in
     style = "breeze";
   };
 
-  fonts.packages = [ deserted ];
+  fonts.packages = [ azuki deserted ];
 
   fonts.fontconfig.defaultFonts = {
     serif = [ "deserted" "Libertinus Serif" ];
