@@ -1,7 +1,23 @@
 { lib, pkgs, ... }:
 
 let
-  font = "Libertinus Serif 11";
+  deserted = pkgs.stdenv.mkDerivation {
+    pname = "deserted";
+    version = "0-unstable-2022-12-26";
+    src = pkgs.fetchFromGitHub {
+      owner = "wooosh";
+      repo = "deserted-font";
+      rev = "c356064b7b6973d34a2518d5ff364e58e19e7be1";
+      hash = "sha256-mTgIZetgbKiXu287pxbyfKP4+fiuOD8HP7tM/uK+Cug=";
+    };
+    nativeBuildInputs = [ pkgs.fonttosfnt ];
+    postPatch = "patchShebangs makefont";
+    installPhase = ''
+      install -d $out/share/fonts/misc
+      fonttosfnt -o $out/share/fonts/misc/deserted.otb build/deserted-*.bdf
+    '';
+  };
+  font = "deserted 12";
   gtk = theme: ''
     [Settings]
     gtk-cursor-theme-name=macOS
@@ -61,8 +77,8 @@ in
     });
     settings = {
       main = {
-        font = "Courier Prime:size=12";
-        pad = "6x6";
+        font = "deserted:pixelsize=16, Courier Prime:pixelsize=16";
+        pad = "6x1";
         resize-by-cells = "no";
         ruled = "0.45";
       };
@@ -111,10 +127,12 @@ in
     style = "breeze";
   };
 
+  fonts.packages = [ deserted ];
+
   fonts.fontconfig.defaultFonts = {
-    serif = [ "Libertinus Serif" ];
-    sansSerif = [ "Libertinus Serif" ];
-    monospace = [ "Courier Prime" ];
+    serif = [ "deserted" "Libertinus Serif" ];
+    sansSerif = [ "deserted" "Libertinus Serif" ];
+    monospace = [ "deserted" "Courier Prime" ];
   };
 
   boot.kernel.sysctl = {

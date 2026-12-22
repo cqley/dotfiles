@@ -10,6 +10,22 @@ let
     };
     postFixup = (old.postFixup or "") + ''
       mv $out/bin/helium $out/bin/.helium-lucy
+      conf=$(sed -n "s/^export FONTCONFIG_FILE='\(.*\)'$/\1/p" $out/bin/.helium-lucy)
+      test -f "$conf"
+      mkdir -p $out/share
+      cat > $out/share/fonts.conf <<EOF
+      <?xml version="1.0"?>
+      <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+      <fontconfig>
+        <include>$conf</include>
+        <selectfont>
+          <rejectfont>
+            <pattern><patelt name="family"><string>deserted</string></patelt></pattern>
+          </rejectfont>
+        </selectfont>
+      </fontconfig>
+      EOF
+      substituteInPlace $out/bin/.helium-lucy --replace-fail "$conf" "$out/share/fonts.conf"
       cat > $out/bin/helium <<EOF
       #!${pkgs.runtimeShell}
       if [ "\$XDG_CURRENT_DESKTOP" = lucy ]; then
