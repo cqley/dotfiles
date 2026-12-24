@@ -9,9 +9,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     lucy = {
-      url = "path:/home/cat/lucy";
+      url = "path:/home/cat/wayland/lucy";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
-      inputs.sswc.url = "path:/home/cat/lucy/sswc";
+      inputs.sswc.url = "path:/home/cat/wayland/sswc";
     };
     lucygit = {
       url = "git+https://git.1f2t.org/wayland/lucy";

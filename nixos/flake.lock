@@ -30,11 +30,11 @@
       "locked": {
         "lastModified": 1796702882,
         "narHash": "sha256-okglpdYZagT573tLYRGI4jSydIX6k+2hTUA4x1nwaxI=",
-        "path": "/home/cat/lucy",
+        "path": "/home/cat/wayland/lucy",
         "type": "path"
       },
       "original": {
-        "path": "/home/cat/lucy",
+        "path": "/home/cat/wayland/lucy",
         "type": "path"
       }
     },
@@ -133,11 +133,11 @@
       "locked": {
         "lastModified": 1796702777,
         "narHash": "sha256-Yfekb+AS3cb2isNY0ymvv0jRIdJZbhO6tKW22B+vbM0=",
-        "path": "/home/cat/lucy/sswc",
+        "path": "/home/cat/wayland/sswc",
         "type": "path"
       },
       "original": {
-        "path": "/home/cat/lucy/sswc",
+        "path": "/home/cat/wayland/sswc",
         "type": "path"
       }
     },
