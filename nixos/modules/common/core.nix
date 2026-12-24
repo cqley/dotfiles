@@ -1,4 +1,4 @@
-{ pkgs, pkgs-unstable, ... }:
+{ config, lib, pkgs, pkgs-unstable, ... }:
 
 {
   imports = [ ./home.nix ./shell.nix ./ssh.nix ];
@@ -41,6 +41,16 @@
     install esp4 ${pkgs.coreutils}/bin/false
     install esp6 ${pkgs.coreutils}/bin/false
     install rxrpc ${pkgs.coreutils}/bin/false
+  '';
+
+  system.preSwitchChecks.host = ''
+    read -r host < /proc/sys/kernel/hostname
+    case $host in
+      ${lib.concatStringsSep "|" (lib.remove config.networking.hostName [ "box" "bed" "bin" ])})
+        echo "this is $host, not ${config.networking.hostName}. run rebuild"
+        exit 1
+        ;;
+    esac
   '';
 
   zramSwap = {

@@ -5,6 +5,7 @@ let
   sites = config.names.sites;
   vhosts = config.services.nginx.virtualHosts;
   port = name: toString sites.${name};
+  local = [ "aiostreams" "immich" "jellyfin" "vault" ];
   certs = "/var/lib/bincert";
   san = lib.concatMapStringsSep "," (name: "DNS:${name}.bin") (lib.attrNames sites);
 in
@@ -126,6 +127,11 @@ in
       serverName = "10.0.0.1";
       serverAliases = [ "bin" ];
       listen = [{ addr = "10.0.0.1"; port = sites.${name}; }];
+      extraConfig = lib.optionalString (!lib.elem name local) ''
+        deny 10.0.0.1;
+        allow 10.0.0.0/24;
+        deny all;
+      '';
     }) sites // lib.mapAttrs' (name: _: lib.nameValuePair "${name}.bin" {
       listen = [ { addr = "10.0.0.1"; port = 80; } { addr = "10.0.0.1"; port = 443; ssl = true; } ];
       forceSSL = true;
