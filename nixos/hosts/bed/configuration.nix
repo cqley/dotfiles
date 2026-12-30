@@ -5,6 +5,7 @@
     ./hardware-configuration.nix
     ./components/wireguard.nix
     ./components/lucy.nix
+    ../../modules/common/agent.nix
     ../../modules/common/core.nix
     ../../modules/common/names.nix
     ../../modules/desktop/mesh.nix

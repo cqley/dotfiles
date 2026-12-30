@@ -22,6 +22,7 @@
     ./components/streaming/jellyfin.nix
     ./components/streaming/aiostreams.nix
     ./components/streaming/watch.nix
+    ../../modules/common/agent.nix
     ../../modules/common/core.nix
     ../../modules/common/names.nix
     ../../modules/common/editor.nix
