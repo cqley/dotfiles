@@ -22,6 +22,7 @@ in
       BASE_URL = "http://10.0.0.1:8095";
       INTERNAL_URL = "http://10.0.0.1:8095";
       REMUXDB_ENABLED = "false";
+      JELLYFIN_DISCOVERY = "false";
     };
     script = ''
       SECRET_KEY=$(cat "$CREDENTIALS_DIRECTORY/key") exec ${aiostreams}/bin/aiostreams

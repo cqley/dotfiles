@@ -1,12 +1,12 @@
 { config, lib, pkgs, inputs, ... }:
 
 let
-  version = "0.23.3.1";
+  version = "0.23.4.1";
   package = inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.helium.overrideAttrs (old: {
     inherit version;
     src = pkgs.fetchurl {
       url = "https://github.com/imputnet/helium-linux/releases/download/${version}/helium-bin_${version}-1_amd64.deb";
-      hash = "sha256-Mz3ntQSCLA7X5umDcWdw0e6mgSIarz8VTS5tJjWZX8o=";
+      hash = "sha256-75EjIMbbC4bN+JEQUSlYcgk/ndOHXtzOXIuTeZyV2k0=";
     };
     postFixup = (old.postFixup or "") + ''
       mv $out/bin/helium $out/bin/.helium-lucy
