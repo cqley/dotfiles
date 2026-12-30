@@ -17,6 +17,7 @@
     ../../modules/desktop/ariang.nix
     ../../modules/desktop/espanso.nix
     ../../modules/desktop/helium.nix
+    ../../modules/desktop/mullvad.nix
   ];
 
   boot.loader.systemd-boot.enable = true;

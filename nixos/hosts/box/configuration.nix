@@ -18,6 +18,7 @@
     ../../modules/desktop/espanso.nix
     ../../modules/desktop/helium.nix
     ../../modules/desktop/mc.nix
+    ../../modules/desktop/mullvad.nix
   ];
 
   boot.loader.grub = {
