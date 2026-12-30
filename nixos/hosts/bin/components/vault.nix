@@ -1,5 +1,3 @@
-{ ... }:
-
 {
   network.services.vaultwarden = {
     site = "vault";

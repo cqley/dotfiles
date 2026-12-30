@@ -1,4 +1,3 @@
-{ ... }:
 {
   environment.etc."website".source = ./website;
 

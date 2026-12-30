@@ -1,5 +1,3 @@
-{ ... }:
-
 {
   services.nginx.virtualHosts."1f2t.org".locations = {
     "/_matrix/" = {

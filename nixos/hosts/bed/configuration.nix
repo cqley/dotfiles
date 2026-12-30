@@ -24,7 +24,6 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = pkgs.linuxPackages_latest;
-  boot.initrd.kernelModules = [ "amdgpu" ];
 
   services.getty.autologinUser = "cat";
   services.fstrim.enable = true;
@@ -56,7 +55,6 @@
     source = "${pkgs.gpu-screen-recorder}/bin/gsr-kms-server";
   };
 
-  services.udev.extraRules = ''KERNEL=="uinput", MODE="0660", GROUP="uinput", OPTIONS+="static_node=uinput"'';
   services.tlp.enable = true;
   services.udisks2.enable = true;
   services.upower.enable = true;
@@ -92,8 +90,6 @@
     awww
     brightnessctl
     cava
-    coreutils
-    gawk
     gpu-screen-recorder
     grim
     imagemagick

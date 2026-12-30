@@ -1,4 +1,4 @@
-{ config, lib, pkgs, modulesPath, ... }:
+{ config, lib, modulesPath, ... }:
 
 {
   imports = [
@@ -19,7 +19,7 @@
   fileSystems."/mnt/box" = {
     device = "/dev/disk/by-uuid/70da8a3c-5590-4267-8361-1ec111f909da";
     fsType = "ext4";
-    options = [ "noatime" ];
+    options = [ "noatime" "nofail" ];
   };
 
   swapDevices = [ ];

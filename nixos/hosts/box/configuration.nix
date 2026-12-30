@@ -1,4 +1,4 @@
-{ config, pkgs, pkgs-unstable, ... }:
+{ pkgs, pkgs-unstable, ... }:
 
 {
   imports = [
@@ -27,9 +27,7 @@
     device = "/dev/nvme0n1";
     useOSProber = true;
   };
-  boot.kernelPackages = pkgs.linuxPackages;
 
-  boot.kernelModules = [ "i2c-dev" ];
   hardware.i2c.enable = true;
 
   services.getty.autologinUser = "cat";
@@ -43,13 +41,7 @@
   };
 
   services.xserver.videoDrivers = [ "nvidia" ];
-  hardware.nvidia = {
-    modesetting.enable = true;
-    powerManagement.enable = false;
-    nvidiaSettings = true;
-    open = true;
-    package = config.boot.kernelPackages.nvidiaPackages.stable;
-  };
+  hardware.nvidia.open = true;
 
   security.rtkit.enable = true;
   services.pipewire = {
@@ -97,9 +89,7 @@
     awww
     brightnessctl
     cava
-    coreutils
     ddcutil
-    gawk
     gpu-screen-recorder
     grim
     imagemagick

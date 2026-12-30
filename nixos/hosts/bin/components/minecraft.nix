@@ -26,7 +26,7 @@ let
     valid() { [[ "$1" =~ ^[a-z0-9]{1,16}$ ]] && case "$1" in backups|dashboard|api|static|assets|app) false ;; esac; }
   '';
 
-  sandbox = bin.sandbox;
+  inherit (bin) sandbox;
 
   start = pkgs.writeShellScript "minecraftstart" ''
     set -eu

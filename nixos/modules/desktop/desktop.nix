@@ -85,6 +85,7 @@ in
   };
 
   services.graphical-desktop.enable = true;
+  services.speechd.enable = false;
 
   programs.foot = {
     enable = true;

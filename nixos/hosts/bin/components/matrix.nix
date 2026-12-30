@@ -1,5 +1,3 @@
-{ ... }:
-
 {
   imports = [
     ./matrix/homeserver.nix

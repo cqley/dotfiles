@@ -46,11 +46,11 @@
         "sswc": "sswc_2"
       },
       "locked": {
-        "lastModified": 1797431258,
-        "narHash": "sha256-p7TYD30dKM7aAc2mYmPuSAxQA//gYLrRIeDAjNEmoG4=",
+        "lastModified": 1798594305,
+        "narHash": "sha256-78agF975weVYKa6E5thYJk1wwn7dqZCdMZW9zRmt0xE=",
         "ref": "refs/heads/main",
-        "rev": "276bb394e7cfd4998fc0b2e87497c146f1173c41",
-        "revCount": 32,
+        "rev": "60cea86fcee5be7c9a855ad096ea3d8079322ed3",
+        "revCount": 72,
         "type": "git",
         "url": "https://git.1f2t.org/wayland/lucy"
       },
@@ -149,11 +149,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797431215,
-        "narHash": "sha256-XoiW5ow1NphOyM1d62Rnz8gNeVw5De03xtioD+NrVQg=",
+        "lastModified": 1798594246,
+        "narHash": "sha256-ucrlNfSBX+6zng0xzeDX6VglVlsmpN4t5He/HjR1bKo=",
         "ref": "refs/heads/main",
-        "rev": "1283dce50b1dcba1bb6f8bfb5a229851a17ab9be",
-        "revCount": 64,
+        "rev": "630a8e62670f52b4cbda5cbd231dd8a847af2cc7",
+        "revCount": 109,
         "type": "git",
         "url": "https://git.1f2t.org/wayland/sswc"
       },

@@ -60,6 +60,7 @@ let
       vim.opt.timeoutlen = 300
       vim.opt.updatetime = 250
       vim.opt.undofile = true
+      vim.opt.swapfile = false
       vim.opt.matchpairs = ""
       vim.g.loaded_matchparen = 1
 
